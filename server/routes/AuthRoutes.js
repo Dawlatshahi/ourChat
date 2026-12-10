@@ -6,13 +6,20 @@ import {
 	onBoardUser,
 	updateProfile,
 } from '../controllers/AuthController.js';
+import {
+	requireFirebaseAuth,
+	requireUser,
+} from '../middlewares/AuthMiddleware.js';
 
 const router = Router();
 
-router.post('/check-user', checkUser);
-router.post('/onBoardUser', onBoardUser);
-router.get('/get-contacts', getAllUsers);
-router.get('/generate-token/:userId', generateToken);
-router.post('/update-profile', updateProfile);
+// Only need a Firebase login (the user may not be onboarded yet).
+router.post('/check-user', requireFirebaseAuth, checkUser);
+router.post('/onBoardUser', requireFirebaseAuth, onBoardUser);
+
+// Need an onboarded user.
+router.get('/get-contacts', requireUser, getAllUsers);
+router.get('/generate-token', requireUser, generateToken);
+router.post('/update-profile', requireUser, updateProfile);
 
 export default router;

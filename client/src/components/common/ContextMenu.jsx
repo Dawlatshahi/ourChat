@@ -44,27 +44,22 @@ export default function ContextMenu({
 
 	return (
 		<div
-			className={`bg-dropdown-background fixed py-1 z-100 dark:bg-gray-300 dark:text-black rounded-md`}
+			className="bg-dropdown-background fixed z-50 min-w-[160px] overflow-hidden rounded-xl border border-conversation-border py-1 shadow-xl"
 			ref={contextMenuRef}
 			style={{
-				boxShadow:
-					'0 2px 5px 0 rgba(var(11,20,26),.26),0 2px 10px 0 rgba(11,20,26;),.16)',
-				top: coordinates.y,
-				left: coordinates.x,
+				// Keep the menu inside the window.
+				top: Math.max(8, Math.min(coordinates.y, window.innerHeight - 220)),
+				left: Math.max(8, Math.min(coordinates.x, window.innerWidth - 180)),
 			}}
 		>
 			<ul>
 				{options.map(({ name, callBack }, index) => (
 					<li
 						key={index}
-						className="hover:bg-background-default-hover px-5 py-2 cursor-pointer dark:hover:bg-gray-400"
+						className="cursor-pointer text-sm hover:bg-background-default-hover"
+						onClick={(e) => handleClick(e, callBack)}
 					>
-						<span
-							className="text-white dark:text-black"
-							onClick={(e) => handleClick(e, callBack)}
-						>
-							{name}
-						</span>
+						<span className="block px-4 py-2.5 text-primary-strong">{name}</span>
 					</li>
 				))}
 			</ul>

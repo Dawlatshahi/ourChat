@@ -1,12 +1,11 @@
 /** @type {import('next').NextConfig} */
+// NEXT_PUBLIC_* settings are read from .env.local automatically (see .env.example).
 const nextConfig = {
-	env: {
-		NEXT_PUBLIC_ZEGO_APP_ID: 763131272,
-		NEXT_PUBLIC_ZEGO_SERVER_ID: 'c104caf295b5132ab9219ea68f74e24b',
-	},
 	reactStrictMode: false,
 	images: {
-		domains: ['localhost', 'ourchat.site', 'api.ourchat.site'],
+		// Pictures come from many places (Google, Cloudinary, data URLs), so
+		// show them as-is instead of running them through the Next image optimizer.
+		unoptimized: true,
 	},
 };
 

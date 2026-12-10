@@ -40,7 +40,7 @@ export default function CapturePhoto({ setImage, hide }) {
         </div>
       </div>
       <button
-        className=" h-16 w-16 bg-white rounded-full cursor-pointer border-8 border-teal-light p-2 mb-10"
+        className=" h-16 w-16 bg-white rounded-full cursor-pointer border-8 border-accent p-2 mb-10"
         onClick={captureImage}
       ></button>
     </div>

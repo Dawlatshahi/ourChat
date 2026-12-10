@@ -1,6 +1,7 @@
 import { StateProvider } from '@/context/StateContext';
 import reducer, { initialState } from '@/context/StateReducers';
 import '@/styles/globals.css';
+import '@/utils/setupAxios';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';

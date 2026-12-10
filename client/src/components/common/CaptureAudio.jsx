@@ -171,7 +171,6 @@ const AudioRecorder = ({ hide }) => {
 					'Content-Type': 'multipart/form-data',
 				},
 				params: {
-					from: userInfo.id,
 					to: currentChatUser.id,
 				},
 			});
@@ -199,11 +198,11 @@ const AudioRecorder = ({ hide }) => {
 		<div className="flex text-2xl w-full justify-end items-center">
 			<div className="pt-1">
 				<FaTrash
-					className="text-panel-header-icon dark:text-gray-700"
+					className="text-panel-header-icon"
 					onClick={() => hide()}
 				/>
 			</div>
-			<div className="mx-4 py-2 px-4 text-white text-lg flex gap-3 justify-center items-center bg-search-input-container-background rounded-full drop-shadow-lg dark:bg-gray-700">
+			<div className="mx-4 py-2 px-4 text-primary-strong text-lg flex gap-3 justify-center items-center bg-search-input-container-background rounded-full drop-shadow-lg">
 				{isRecording ? (
 					<div className="text-red-500 animate-blink w-60 text-center">
 						Recording <span>({recordingDuration}s)</span>
@@ -246,7 +245,7 @@ const AudioRecorder = ({ hide }) => {
 			</div>
 			<div>
 				<MdSend
-					className="text-panel-header-icon cursor-pointer mr-4 dark:text-gray-700"
+					className="text-panel-header-icon cursor-pointer mr-4"
 					title="Send"
 					onClick={sendRecording}
 				/>

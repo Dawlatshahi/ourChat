@@ -2,93 +2,95 @@ import { useStateProvider } from '@/context/StateContext';
 import { reducerCases } from '@/context/constants';
 import { GET_ALL_CONTACTS } from '@/utils/ApiRoutes';
 import axios from 'axios';
-import React, { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BiArrowBack, BiSearchAlt2 } from 'react-icons/bi';
-import ChatLIstItem from './ChatListItem';
+import { ChatListSkeleton } from '../common/Skeleton';
+import ChatListItem from './ChatListItem';
 
+// "New chat" page: everyone on ourChat, grouped by first letter.
 function ContactsList() {
-	const [{}, dispatch] = useStateProvider();
-	const [allContacts, setAllContacts] = useState({});
-	const [searchTerm, setsearchTerm] = useState('');
-	const [searchContacts, setSearchContacts] = useState([]);
+	const [{ userInfo }, dispatch] = useStateProvider();
+	const [allContacts, setAllContacts] = useState(null);
+	const [searchTerm, setSearchTerm] = useState('');
+
 	useEffect(() => {
-		if (searchTerm.length) {
-			const filteredData = {};
-			Object.keys(allContacts).forEach((key) => {
-				filteredData[key] = allContacts[key].filter((obj) =>
-					obj.name.toLowerCase().includes(searchTerm.toLowerCase())
-				);
-				if (!filteredData[key].length) {
-					delete filteredData[key];
-				}
+		axios
+			.get(GET_ALL_CONTACTS)
+			.then(({ data: { users } }) => setAllContacts(users))
+			.catch((err) => {
+				console.error(err);
+				toast.error('Could not load people. Check that the server is running.');
+				setAllContacts({});
 			});
-			setSearchContacts(filteredData);
-		} else {
-			setSearchContacts(allContacts);
-		}
-	}, [searchTerm]);
-	useEffect(() => {
-		const getContacts = async () => {
-			try {
-				const {
-					data: { users },
-				} = await axios.get(GET_ALL_CONTACTS);
-				setAllContacts(users);
-				setSearchContacts(users);
-			} catch (err) {
-				console.log(err);
-			}
-		};
-		getContacts();
 	}, []);
+
+	const groups = useMemo(() => {
+		if (!allContacts) return [];
+		const term = searchTerm.trim().toLowerCase();
+		return Object.entries(allContacts)
+			.map(([letter, users]) => [
+				letter,
+				users.filter(
+					(u) =>
+						u.id !== userInfo?.id &&
+						(!term || u.name.toLowerCase().includes(term))
+				),
+			])
+			.filter(([, users]) => users.length);
+	}, [allContacts, searchTerm, userInfo?.id]);
+
+	const close = () => dispatch({ type: reducerCases.SET_ALL_CONTACTS_PAGE });
+
 	return (
-		<div className="h-full flex flex-col">
-			<div className="h-16 flex items-end px-3 py-4 dark:bg-gray-200">
-				<div className="flex  items-center gap-12 text-white dark:text-black ">
-					<BiArrowBack
-						className=" cursor-pointer text-xl"
-						onClick={() =>
-							dispatch({ type: reducerCases.SET_ALL_CONTACTS_PAGE })
-						}
-					/>
-					<span className="">New Chat</span>
-				</div>
+		<div className="flex h-full flex-col">
+			<div className="flex h-16 shrink-0 items-center gap-4 border-b border-conversation-border bg-panel-header-background px-4 text-primary-strong">
+				<button
+					onClick={close}
+					aria-label="Back"
+					className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-background-default-hover"
+				>
+					<BiArrowBack className="text-xl" />
+				</button>
+				<span className="text-lg font-medium">New chat</span>
 			</div>
-			<div className="bg-search-input-container-background h-full flex-auto overflow-auto custom-scrollbar dark:bg-white ">
-				<div className=" flex py-3 px-4 items-center gap-3 h-14">
-					<div className="bg-panel-header-background flex items-center gap-5 px-3 py-1 rounded-lg flex-grow dark:bg-gray-300">
-						<div>
-							<BiSearchAlt2 className="text-panel-header-icon cursor-pointer text-l dark:text-black" />
+
+			<div className="shrink-0 px-3 py-2">
+				<label className="flex h-10 items-center gap-3 rounded-full bg-input-background px-4 text-panel-header-icon focus-within:ring-2 focus-within:ring-accent/40">
+					<BiSearchAlt2 className="shrink-0" />
+					<input
+						type="text"
+						autoFocus
+						placeholder="Search people"
+						className="w-full bg-transparent text-sm text-primary-strong placeholder:text-secondary focus:outline-none"
+						onChange={(e) => setSearchTerm(e.target.value)}
+						value={searchTerm}
+					/>
+				</label>
+			</div>
+
+			<div className="min-h-0 flex-auto overflow-auto custom-scrollbar">
+				{!allContacts && <ChatListSkeleton />}
+				{allContacts && !groups.length && (
+					<p className="px-6 py-10 text-center text-sm text-secondary">
+						{searchTerm
+							? `Nobody matches “${searchTerm}”.`
+							: 'Nobody else has joined yet. Invite a friend to try ourChat!'}
+					</p>
+				)}
+				{groups.map(([letter, users]) => (
+					<div key={letter}>
+						<div className="px-5 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-accent">
+							{letter}
 						</div>
-						<div className="">
-							<input
-								type="text"
-								placeholder="Search Contacts"
-								className="bg-transparent text-sm focus:outline-none text-white w-full dark:text-black"
-								onChange={(e) => setsearchTerm(e.target.value)}
-								value={searchTerm}
-							/>
-						</div>
+						{users.map((contact) => (
+							<ChatListItem data={contact} isContactPage key={contact.id} />
+						))}
 					</div>
-				</div>
-				{Object.entries(searchContacts).map(([initialLetter, userList]) => {
-					return (
-						<div key={Date.now() + initialLetter}>
-							<div className="text-teal-light pl-10 py-5">{initialLetter}</div>
-							{userList.map((contact) => {
-								return (
-									<ChatLIstItem
-										data={contact}
-										isContactPage={true}
-										key={contact.id}
-									/>
-								);
-							})}
-						</div>
-					);
-				})}
+				))}
 			</div>
 		</div>
 	);
 }
+
 export default ContactsList;

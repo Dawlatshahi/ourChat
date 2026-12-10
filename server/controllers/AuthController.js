@@ -1,19 +1,18 @@
 import getPrismaInstance from '../utils/PrismaClient.js';
 import { generateToken04 } from '../utils/TokenGenerator.js';
 
+// The email always comes from the verified Firebase token (req.authEmail),
+// never from the request body.
 export const checkUser = async (request, response, next) => {
 	try {
-		const { email } = request.body;
-		if (!email) {
-			return response.json({ msg: 'Email is required', status: false });
-		}
+		const email = request.authEmail;
 		const prisma = getPrismaInstance();
 		const user = await prisma.user.findUnique({ where: { email } });
 
 		if (!user) {
 			return response.json({ msg: 'User not found', status: false });
-		} else
-			return response.json({ msg: 'User Found', status: true, data: user });
+		}
+		return response.json({ msg: 'User Found', status: true, data: user });
 	} catch (error) {
 		next(error);
 	}
@@ -21,41 +20,45 @@ export const checkUser = async (request, response, next) => {
 
 export const onBoardUser = async (request, response, next) => {
 	try {
-		const {
-			email,
-			name,
-			about = 'Available',
-			image: profilePicture,
-		} = request.body;
-		if (!email || !name || !profilePicture) {
-			return response.json({
-				msg: 'Email, Name and Image are required',
-			});
-		} else {
-			const prisma = getPrismaInstance();
-			await prisma.user.create({
-				data: { email, name, about, profilePicture },
-			});
-			return response.json({ msg: 'Success', status: true });
+		const email = request.authEmail;
+		const { name, about = 'Available', image: profilePicture } = request.body;
+		if (!name || !profilePicture) {
+			return response
+				.status(400)
+				.json({ msg: 'Name and Image are required', status: false });
 		}
+		const prisma = getPrismaInstance();
+		const existing = await prisma.user.findUnique({ where: { email } });
+		if (existing) {
+			return response
+				.status(409)
+				.json({ msg: 'User already exists', status: false });
+		}
+		const user = await prisma.user.create({
+			data: { email, name, about, profilePicture },
+		});
+		return response.json({ msg: 'Success', status: true, data: user });
 	} catch (error) {
 		next(error);
 	}
 };
 
+// Users can only update their own profile (req.userId).
 export const updateProfile = async (req, res, next) => {
 	try {
-		const { userId, name, bio, profilePicture } = req.body;
+		const { name, bio, profilePicture } = req.body;
 
-		if (!userId || !name || !profilePicture) {
-			return res.status(400).json({
-				error: 'User ID, Name, and Profile Picture are required',
-			});
+		if (!name) {
+			return res.status(400).json({ error: 'Name is required' });
 		}
 		const prisma = getPrismaInstance();
 		const updatedUser = await prisma.user.update({
-			where: { id: userId },
-			data: { name, about: bio, profilePicture },
+			where: { id: req.userId },
+			data: {
+				name,
+				about: bio,
+				...(profilePicture ? { profilePicture } : {}),
+			},
 		});
 		return res.status(200).json({
 			message: 'Profile updated successfully',
@@ -77,6 +80,7 @@ export const getAllUsers = async (req, res, next) => {
 				name: true,
 				profilePicture: true,
 				about: true,
+				lastSeen: true,
 			},
 		});
 		const usersGroupedByInitialLetter = {};
@@ -94,28 +98,26 @@ export const getAllUsers = async (req, res, next) => {
 	}
 };
 
+// Issues a ZegoCloud call token for the logged-in user only.
 export const generateToken = (req, res, next) => {
 	try {
 		const appID = parseInt(process.env.ZEGO_APP_ID);
 		const serverSecret = process.env.ZEGO_APP_SECRET;
-		const userId = req.params.userId;
+		const userId = String(req.userId);
 		const effectiveTimeInSeconds = 3600;
 		const payload = '';
-		if (appID && serverSecret && userId) {
-			const token = generateToken04(
-				appID,
-				userId,
-				serverSecret,
-				effectiveTimeInSeconds,
-				payload
-			);
-			res.status(200).json({ token });
+		if (!appID || !serverSecret) {
+			return res.status(500).send('Calls are not configured on the server');
 		}
-		return res
-			.status(400)
-			.send('User id, app id and server secret is required');
+		const token = generateToken04(
+			appID,
+			userId,
+			serverSecret,
+			effectiveTimeInSeconds,
+			payload
+		);
+		return res.status(200).json({ token });
 	} catch (err) {
-		console.log({ err });
 		next(err);
 	}
 };

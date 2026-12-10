@@ -1,11 +1,17 @@
 import ChatContainer from '@/components/Chat/ChatContainer';
 import ChatHeader from '@/components/Chat/ChatHeader';
 import MessageBar from '@/components/Chat/MessageBar';
+import { useSettings } from '@/utils/settings';
 import React from 'react';
 
 export default function Chat() {
+	const { wallpaper } = useSettings();
 	return (
-		<div className="border-conversation-border border-l w-full bg-conversation-panel-background flex flex-col h-[94vh] z-10 dark:bg-gray-300">
+		<div className="relative z-10 flex h-full w-full flex-col">
+			{/* Doodle wallpaper (can be turned off in Settings > Chats) */}
+			<div
+				className={`pointer-events-none absolute inset-0 z-0 ${wallpaper ? 'chat-bg' : 'bg-app'}`}
+			/>
 			<ChatHeader />
 			<ChatContainer />
 			<MessageBar />

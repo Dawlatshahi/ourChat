@@ -16,8 +16,17 @@ export const initialState = {
 	onlineUsers: [],
 	contactSearch: '',
 	filteredContacts: [],
-	contactsPage: false,
 	editProfilePage: false,
+	// null, or which settings screen is open: 'main' | 'chats' | 'notifications' | 'shortcuts' | 'help'
+	settingsPage: null,
+	// userId -> true while that person is typing to us
+	typingUsers: {},
+	// userId -> ISO date of when they were last online
+	lastSeen: {},
+	replyTo: undefined,
+	editingMessage: undefined,
+	contactsLoaded: false,
+	messagesLoading: false,
 };
 
 const reducer = (state, action) => {
@@ -36,6 +45,8 @@ const reducer = (state, action) => {
 			return {
 				...state,
 				contactsPage: !state.contactsPage,
+				editProfilePage: false,
+				settingsPage: null,
 			};
 		case reducerCases.SET_MESSAGES_SEARCH:
 			return {
@@ -51,7 +62,7 @@ const reducer = (state, action) => {
 						messages: [],
 					};
 				}
-				state.socket.current.emit('mark-read', {
+				state.socket?.current?.emit('mark-read', {
 					id: action.user.id,
 					recieverId: state.userInfo.id,
 				});
@@ -59,15 +70,23 @@ const reducer = (state, action) => {
 				const index = clonedContacts.findIndex(
 					(contact) => contact.id === action.user.id
 				);
-				clonedContacts[index].totalUnreadMessages = 0;
+				if (index !== -1) {
+					clonedContacts[index] = {
+						...clonedContacts[index],
+						totalUnreadMessages: 0,
+					};
+				}
 				return {
 					...state,
 					currentChatUser: action.user,
 					messageSearch: false,
 					messages: [],
 					userContacts: clonedContacts,
+					replyTo: undefined,
+					editingMessage: undefined,
 				};
 			}
+			return state;
 		}
 		case reducerCases.SET_SOCKET:
 			return {
@@ -79,7 +98,7 @@ const reducer = (state, action) => {
 				state.currentChatUser?.id === action.newMessage.senderId ||
 				action?.fromSelf
 			) {
-				state.socket.current.emit('mark-read', {
+				state.socket?.current?.emit('mark-read', {
 					id: action.newMessage.senderId,
 					recieverId: action.newMessage.recieverId,
 				});
@@ -207,6 +226,7 @@ const reducer = (state, action) => {
 			return {
 				...state,
 				userContacts: action.userContacts,
+				contactsLoaded: true,
 			};
 		case reducerCases.SET_VIDEO_CALL:
 			return {
@@ -241,6 +261,9 @@ const reducer = (state, action) => {
 				...state,
 				currentChatUser: undefined,
 				messages: [],
+				replyTo: undefined,
+				editingMessage: undefined,
+				messageSearch: false,
 			};
 		case reducerCases.SET_MESSAGES_READ: {
 			if (state.userInfo.id === action.id) {
@@ -283,31 +306,80 @@ const reducer = (state, action) => {
 			};
 		}
 
-		case reducerCases.SET_ALL_CONTACTS_PAGE:
-			return {
-				...state,
-				contactsPage: true,
-				editProfilePage: false,
-			};
 		case reducerCases.SET_EDIT_PROFILE_PAGE:
 			return {
 				...state,
 				contactsPage: false,
 				editProfilePage: true,
+				settingsPage: null,
+			};
+		case reducerCases.SET_SETTINGS_PAGE:
+			return {
+				...state,
+				contactsPage: false,
+				editProfilePage: false,
+				settingsPage: action.page ?? 'main',
 			};
 		case reducerCases.SET_DEFAULT_PAGE:
 			return {
 				...state,
 				contactsPage: false,
 				editProfilePage: false,
+				settingsPage: null,
 			};
-		case 'DELETE_MESSAGE':
+		case reducerCases.DELETE_MESSAGE:
 			return {
 				...state,
 				messages: state.messages.filter(
 					(message) => message.id !== action.messageId
 				),
+				userContacts: state.userContacts.map((contact) =>
+					contact.messageId === action.messageId
+						? { ...contact, message: 'Message deleted', type: 'text' }
+						: contact
+				),
 			};
+		case reducerCases.UPDATE_MESSAGE:
+			return {
+				...state,
+				messages: state.messages.map((message) =>
+					message.id === action.message.id
+						? { ...message, ...action.message }
+						: message
+				),
+				userContacts: state.userContacts.map((contact) =>
+					contact.messageId === action.message.id &&
+					action.message.type === 'text'
+						? { ...contact, message: action.message.message }
+						: contact
+				),
+			};
+		case reducerCases.SET_TYPING:
+			return {
+				...state,
+				typingUsers: { ...state.typingUsers, [action.userId]: action.isTyping },
+			};
+		case reducerCases.SET_LAST_SEEN:
+			return {
+				...state,
+				lastSeen: { ...state.lastSeen, [action.userId]: action.lastSeen },
+			};
+		case reducerCases.SET_REPLY_TO:
+			return {
+				...state,
+				replyTo: action.message,
+				editingMessage: undefined,
+			};
+		case reducerCases.SET_EDITING_MESSAGE:
+			return {
+				...state,
+				editingMessage: action.message,
+				replyTo: undefined,
+			};
+		case reducerCases.SET_CONTACTS_LOADED:
+			return { ...state, contactsLoaded: action.value };
+		case reducerCases.SET_MESSAGES_LOADING:
+			return { ...state, messagesLoading: action.value };
 
 		default:
 			return state;

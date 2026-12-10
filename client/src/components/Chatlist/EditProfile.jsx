@@ -1,153 +1,122 @@
+import { useStateProvider } from '@/context/StateContext';
+import { reducerCases } from '@/context/constants';
 import { UPDATE_PROFILE_ROUTE } from '@/utils/ApiRoutes';
+import axios from 'axios';
 import { useRouter } from 'next/router';
 import React, { useState } from 'react';
-import { BiArrowBack, BiEdit, BiLogOut, BiSave } from 'react-icons/bi';
+import { BiArrowBack, BiLogOut } from 'react-icons/bi';
 import { toast } from 'react-toastify';
+import Avatar from '../common/Avatar';
 
+// Profile panel: change photo, name and about, or log out.
 export default function EditProfile({ userInfo, onClose }) {
 	const router = useRouter();
-	const [name, setName] = useState(userInfo.name);
-	const [bio, setBio] = useState(userInfo.status);
-	const [isEditing, setIsEditing] = useState(false);
+	const [, dispatch] = useStateProvider();
+	const [name, setName] = useState(userInfo?.name ?? '');
+	const [bio, setBio] = useState(userInfo?.status ?? '');
+	const [image, setImage] = useState(userInfo?.profileImage ?? '');
+	const [saving, setSaving] = useState(false);
 
-	const handleNameChange = (e) => {
-		setName(e.target.value);
-	};
+	const changed =
+		name !== (userInfo?.name ?? '') ||
+		bio !== (userInfo?.status ?? '') ||
+		image !== (userInfo?.profileImage ?? '');
 
-	const handleBioChange = (e) => {
-		setBio(e.target.value);
-	};
-
-	const handleToggleEdit = () => {
-		setIsEditing(!isEditing);
-	};
-
-	const handleSaveAndClose = async () => {
+	const save = async () => {
+		if (name.trim().length < 3) {
+			toast.error('Name needs at least 3 characters.');
+			return;
+		}
+		setSaving(true);
 		try {
-			const response = await fetch(UPDATE_PROFILE_ROUTE, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({
-					userId: userInfo.id,
-					name,
-					bio,
-					profilePicture: userInfo.profileImage,
-				}),
+			// The server updates the logged-in user's own profile.
+			const { data } = await axios.post(UPDATE_PROFILE_ROUTE, {
+				name: name.trim(),
+				bio: bio.trim(),
+				profilePicture: image,
 			});
-			if (response.ok) {
-				const result = await response.json();
-				toast.success(result.message);
-				setIsEditing(false);
-				onClose();
-				window.location.reload();
-			} else {
-				const errorMessage = await response.text();
-				toast.error(`Failed to update profile: ${errorMessage}`);
-			}
+			dispatch({
+				type: reducerCases.SET_USER_INFO,
+				userInfo: {
+					...userInfo,
+					name: data.user.name,
+					status: data.user.about,
+					profileImage: data.user.profilePicture,
+				},
+			});
+			toast.success('Profile saved');
 		} catch (error) {
-			toast.error(`Network error: ${error.message}`);
+			const reason = error.response?.data?.error || error.message;
+			toast.error(`Could not save profile: ${reason}`);
+		} finally {
+			setSaving(false);
 		}
 	};
 
-	const handleLogout = () => {
-		router.push('/logout');
-	};
+	if (!userInfo) return null;
 
 	return (
-		<div className="h-full flex flex-col bg-search-input-container-background dark:bg-white dark:text-black">
-			<div className="h-16 flex items-center px-4 py-3 bg-panel-header-background dark:bg-gray-200">
-				<div className="flex items-center gap-12 text-white dark:text-gray-700">
-					<BiArrowBack className="cursor-pointer text-xl" onClick={onClose} />
-					<span className="text-lg">Profile</span>
-				</div>
+		<div className="flex h-full flex-col">
+			<div className="flex h-16 shrink-0 items-center gap-4 border-b border-conversation-border bg-panel-header-background px-4 text-primary-strong">
+				<button
+					onClick={onClose}
+					aria-label="Back"
+					className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-background-default-hover"
+				>
+					<BiArrowBack className="text-xl" />
+				</button>
+				<span className="text-lg font-medium">Profile</span>
 			</div>
-			<div className="flex flex-col justify-center items-center p-4 custom-scrollbar">
-				<div className="mb-0">
-					{userInfo.profileImage && (
-						<img
-							src={userInfo.profileImage}
-							alt="Profile"
-							className="w-40 h-40 rounded-full object-cover border border-gray-500 p-1"
-						/>
-					)}
+
+			<div className="min-h-0 flex-auto overflow-auto custom-scrollbar px-6 py-8">
+				<div className="flex flex-col items-center">
+					<Avatar type="xl" image={image} setImage={setImage} />
+					<p className="mt-2 text-xs text-secondary">Hover the photo to change it</p>
 				</div>
-				<div className="mt-10">
-					{isEditing ? (
-						<button
-							onClick={handleSaveAndClose}
-							className="flex items-center gap-2 px-4 py-2 bg-gray-700 text-white rounded-md mr-4"
-						>
-							<BiSave />
-							Save
-						</button>
-					) : (
-						<button
-							onClick={handleToggleEdit}
-							className="flex items-center gap-2 px-4 py-2 bg-gray-700 text-white rounded-md mr-4"
-						>
-							<BiEdit />
-							Edit
-						</button>
-					)}
-				</div>
-			</div>
-			<div className="text-left px-4">
-				{isEditing ? (
-					<div className="mb-4">
-						<label
-							htmlFor="name"
-							className="block text-gray-400 dark:text-gray-600"
-						>
-							Name
-						</label>
+
+				<div className="mt-8 flex flex-col gap-5">
+					<label className="flex flex-col gap-1.5">
+						<span className="text-sm font-medium text-accent">Name</span>
 						<input
-							id="name"
 							type="text"
 							value={name}
-							onChange={handleNameChange}
-							autoFocus
-							className="w-full outline-none border border-gray-500 rounded-lg p-2 text-base mt-1 bg-panel-header-background text-white dark:bg-gray-200 dark:text-gray-900 "
+							maxLength={50}
+							onChange={(e) => setName(e.target.value)}
+							className="rounded-xl border border-conversation-border bg-input-background px-4 py-2.5 text-primary-strong focus:outline-none focus:ring-2 focus:ring-accent/40"
 						/>
-					</div>
-				) : (
-					<p className="text-3xl text-gray-400 text-center mb-5 dark:text-gray-600">
-						{userInfo.name}
-					</p>
-				)}
-
-				<div className="mb-4">
-					<span className="text-gray-400 dark:text-gray-600">Bio</span>
-					{isEditing ? (
+					</label>
+					<label className="flex flex-col gap-1.5">
+						<span className="text-sm font-medium text-accent">About</span>
 						<textarea
 							value={bio}
-							onChange={handleBioChange}
-							className="w-full outline-none border border-gray-500 rounded-lg p-2 text-base resize-none mt-1 bg-panel-header-background text-white dark:bg-gray-200 dark:text-gray-900"
+							maxLength={140}
 							rows={3}
-						></textarea>
-					) : (
-						<p className="text-sm text-gray-300 ml-4 mb-4 dark:text-gray-400">
-							{userInfo.status}
-						</p>
-					)}
-				</div>
+							onChange={(e) => setBio(e.target.value)}
+							className="resize-none rounded-xl border border-conversation-border bg-input-background px-4 py-2.5 text-primary-strong focus:outline-none focus:ring-2 focus:ring-accent/40"
+						/>
+					</label>
+					<div className="flex flex-col gap-1.5">
+						<span className="text-sm font-medium text-accent">Email</span>
+						<p className="px-1 text-sm text-secondary">{userInfo.email}</p>
+					</div>
 
-				<div className="mb-4">
-					<span className="text-gray-400 dark:text-gray-600">Contact</span>
-					<p className="text-sm text-gray-300 ml-4 pr-2 dark:text-gray-400">
-						{userInfo.email}
-					</p>
+					<button
+						onClick={save}
+						disabled={!changed || saving}
+						className="rounded-xl bg-accent px-5 py-2.5 font-medium text-white shadow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+					>
+						{saving ? 'Saving…' : 'Save changes'}
+					</button>
 				</div>
 			</div>
 
-			<div className="flex ml-4 mt-auto mb-8">
+			<div className="shrink-0 border-t border-conversation-border p-4">
 				<button
-					onClick={handleLogout}
-					className="flex items-center gap-2 px-4 py-2 bg-gray-700 text-white rounded-md"
+					onClick={() => router.push('/logout')}
+					className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-red-500 transition hover:bg-red-500/10"
 				>
 					<BiLogOut />
-					Logout
+					Log out
 				</button>
 			</div>
 		</div>

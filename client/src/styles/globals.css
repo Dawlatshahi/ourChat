@@ -2,13 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens. Palette follows the 60-30-10 rule:
+   60% neutral base (slate), 30% secondary surfaces (slate), 10% accent (indigo).
+   Light theme by default, dark theme on <html class="dark">. */
+:root {
+  /* 60%: base */
+  --app: 238 240 248;        /* soft indigo-grey */
+  --surface: 255 255 255;    /* white */
+  /* 30%: secondary */
+  --panel: 246 247 252;      /* header tint */
+  --input: 238 240 248;
+  --dropdown: 255 255 255;
+  --hover: 232 234 248;      /* indigo-tinted hover */
+  --incoming: 255 255 255;
+  --border: 226 232 240;
+  --text: 15 23 42;          /* slate-900 */
+  --muted: 100 116 139;      /* slate-500 */
+  --icon: 71 85 105;         /* slate-600 */
+  --meta: 100 116 139;
+  /* 10%: accent */
+  --accent: 79 70 229;       /* indigo-600 */
+  --accent-strong: 67 56 202;
+  --outgoing: 210 216 255;   /* indigo-200-ish */
+  --login: 238 242 255;      /* indigo-50 */
+  color-scheme: light;
+}
+
+html.dark {
+  /* 60%: base */
+  --app: 2 6 23;             /* slate-950 */
+  --surface: 15 23 42;       /* slate-900 */
+  /* 30%: secondary */
+  --panel: 30 41 59;         /* slate-800 */
+  --input: 30 41 59;
+  --dropdown: 30 41 59;
+  --hover: 51 65 85;         /* slate-700 */
+  --incoming: 30 41 59;
+  --border: 51 65 85;
+  --text: 241 245 249;       /* slate-100 */
+  --muted: 148 163 184;      /* slate-400 */
+  --icon: 203 213 225;       /* slate-300 */
+  --meta: 148 163 184;
+  /* 10%: accent */
+  --accent: 129 140 248;     /* indigo-400 */
+  --accent-strong: 99 102 241;
+  --outgoing: 55 48 163;     /* indigo-800 */
+  --login: 30 27 75;         /* indigo-950 */
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-app text-primary-strong antialiased;
+}
+
 .custom-scrollbar::-webkit-scrollbar {
   height: 8px !important;
   width: 8px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #ffffff3b;
+  background-color: rgb(var(--muted) / 0.35);
+  border-radius: 8px;
 }
 
 @keyframes blink {
@@ -26,3 +80,37 @@
 .animate-blink {
   animation: blink 1s infinite;
 }
+
+/* Chat background: a calm solid base with a faint doodle pattern on top.
+   Same design in both themes; only the colours change. */
+.chat-bg {
+  --chat-base: #e4e7f5;
+  --doodle-color: rgba(79, 70, 229, 0.10);
+  background-color: var(--chat-base);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+html.dark .chat-bg {
+  --chat-base: #0b1020;
+  --doodle-color: rgba(165, 180, 252, 0.075);
+}
+
+/* Doodle pattern (original line icons, public/chat-doodle.svg), WhatsApp-style.
+   Used as a mask so the stroke colour follows the theme. */
+.chat-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--doodle-color);
+  -webkit-mask-image: url('/chat-doodle.svg');
+  mask-image: url('/chat-doodle.svg');
+  -webkit-mask-size: 180px 180px;
+  mask-size: 180px 180px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+
+

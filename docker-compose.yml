@@ -1,19 +1,18 @@
-version: "3.8"
-
 services:
   frontend:
     build: ./client
+    env_file: ./client/.env.local
     ports:
       - 3000:3000
   backend:
     build: ./server
     ports:
       - 8080:3005
+    env_file: ./server/.env
     environment:
+      # Inside Docker the database host is the "postgres" service.
       DATABASE_URL: postgresql://root:password@postgres:5432/ourchat?schema=public
       PORT: 3005
-      ZEGO_APP_ID: 187668912
-      ZEGO_SERVER_ID: ba3da099d0872540db5e977b7b9491e5
     command: sh -c "npx prisma db push && yarn start"
     depends_on:
       postgres:
@@ -21,7 +20,7 @@ services:
   postgres:
     image: postgres:16.2-alpine3.18
     ports:
-      - 5432:5432
+      - 5433:5432
     volumes:
       - ourchat:/var/lib/postgresql/data
     environment:

@@ -1,14 +1,9 @@
-import { useStateProvider } from '@/context/StateContext';
 import { HOST } from '@/utils/ApiRoutes';
-import { calculateTime } from '@/utils/CalculateTime';
 import React, { useEffect, useRef, useState } from 'react';
 import { FaPlay, FaStop } from 'react-icons/fa';
 import WaveSurfer from 'wavesurfer.js';
-import Avatar from '../common/Avatar';
-import MessageStatus from '../common/MessageStatus';
 
 function VoiceMessage({ message }) {
-	const [{ currentChatUser, userInfo }] = useStateProvider();
 	const [audioMessage, setAudioMessage] = useState(null);
 	const [isPlaying, setIsPlaying] = useState(false);
 	const [waveformReady, setWaveformReady] = useState(false);
@@ -21,9 +16,9 @@ function VoiceMessage({ message }) {
 		if (waveform.current === null) {
 			waveform.current = WaveSurfer.create({
 				container: waveformRef.current,
-				waveColor: '#ccc',
-				progressColor: '#4a9eff',
-				cursorColor: '#7ae3c3',
+				waveColor: '#94a3b8',
+				progressColor: '#6366f1',
+				cursorColor: '#6366f1',
 				barWidth: 2,
 				barHeight: 5,
 				height: 20,
@@ -39,7 +34,9 @@ function VoiceMessage({ message }) {
 	}, []);
 
 	useEffect(() => {
-		const audioURL = `${HOST}/${message.message}`;
+		const audioURL = message.message.startsWith('http')
+			? message.message
+			: `${HOST}/${message.message}`;
 		const audio = new Audio(audioURL);
 		setAudioMessage(audio);
 		setWaveformReady(true);
@@ -86,37 +83,21 @@ function VoiceMessage({ message }) {
 			.padStart(2, '0')}`;
 	};
 
+	// The surrounding bubble (ChatContainer) shows the time and ticks.
 	return (
-		<div
-			className={`flex items-center gap-5 text-white px-4  py-8 text-sm rounded-md h-14   ${
-				message.senderId === currentChatUser.id
-					? 'bg-incoming-background dark:bg-gray-500'
-					: 'bg-outgoing-background dark:bg-gray-700'
-			}`}
-		>
-			{/* <div>
-				<Avatar type="sm" image={currentChatUser?.profilePicture} />
-			</div> */}
-			<div className="cursor-pointer text-xl">
-				{!isPlaying ? (
-					<FaPlay onClick={handlePlayAudio} className="text-sm" />
-				) : (
-					<FaStop onClick={handlePauseAudio} className="text-sm" />
-				)}
-			</div>
-			<div className="relative">
-				<div className="w-60 " ref={waveformRef} />
-				<div className="text-bubble-meta text-[11px] pt-1  flex justify-between absolute bottom-[-22px] w-full ">
-					<span>
-						{formatTime(isPlaying ? currentPlaybackTime : totalDuration)}
-					</span>
-					<div className="flex gap-1">
-						<span>{calculateTime(message.createdAt)}</span>
-						{message.senderId === userInfo.id && (
-							<MessageStatus messageStatus={message.messageStatus} />
-						)}
-					</div>
-				</div>
+		<div className="flex items-center gap-3 py-1">
+			<button
+				onClick={isPlaying ? handlePauseAudio : handlePlayAudio}
+				className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white shadow hover:bg-accent-strong"
+				aria-label={isPlaying ? 'Stop' : 'Play voice message'}
+			>
+				{isPlaying ? <FaStop size={12} /> : <FaPlay size={12} className="ml-0.5" />}
+			</button>
+			<div className="flex flex-col gap-1">
+				<div className="w-44 sm:w-56" ref={waveformRef} />
+				<span className="text-[11px] text-bubble-meta">
+					{formatTime(isPlaying ? currentPlaybackTime : totalDuration)}
+				</span>
 			</div>
 		</div>
 	);

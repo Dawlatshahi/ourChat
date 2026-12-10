@@ -8,12 +8,8 @@ COPY package*.json ./
 
 RUN yarn
 
-ENV key=value
-ENV DATABASE_URL=postgresql://root:password@localhost:5432/ourchat?schema=public
-# ENV DATABASE_URL=postgresql://root:password@localhost:5432/ourchat?schema=public
-ENV PORT=3005
-ENV ZEGO_APP_ID=187668912
-ENV ZEGO_SERVER_ID=ba3da099d0872540db5e977b7b9491e5
+# Configuration and secrets come from the environment at runtime
+# (docker-compose env_file or the hosting dashboard), never from the image.
 
 COPY . .
 

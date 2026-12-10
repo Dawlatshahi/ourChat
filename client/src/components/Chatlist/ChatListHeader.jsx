@@ -1,74 +1,97 @@
 import { useStateProvider } from '@/context/StateContext';
 import { reducerCases } from '@/context/constants';
-
+import ThemeToggle from '@/ThemeToggle';
 import { useRouter } from 'next/router';
 import React, { useState } from 'react';
 import { BsThreeDotsVertical } from 'react-icons/bs';
-import { RiChatNewFill } from 'react-icons/ri';
+import { RiChatNewLine } from 'react-icons/ri';
 import Avatar from '../common/Avatar';
 import ContextMenu from '../common/ContextMenu';
+
+const iconButton =
+	'flex h-9 w-9 items-center justify-center rounded-full text-panel-header-icon hover:bg-background-default-hover transition';
 
 export default function ChatListHeader() {
 	const [{ userInfo }, dispatch] = useStateProvider();
 	const router = useRouter();
-	const [contextMenuCoordinates, setContextMenuCoordinates] = useState({
-		x: 0,
-		y: 0,
-	});
-	const [isContextMenuVisible, setIsContextMenuVisible] = useState(false);
+	const [menu, setMenu] = useState({ visible: false, x: 0, y: 0 });
 
-	const showContextMenu = (e) => {
+	const openMenu = (e) => {
 		e.preventDefault();
-		setContextMenuCoordinates({ x: e.pageX, y: e.pageY });
-		setIsContextMenuVisible(true);
+		setMenu({ visible: true, x: e.pageX - 160, y: e.pageY + 8 });
 	};
 
-	const contextMenuOptions = [
+	const menuOptions = [
 		{
-			name: 'Logout',
-			callBack: async () => {
-				setIsContextMenuVisible(false);
+			name: 'Profile',
+			callBack: () => {
+				setMenu((m) => ({ ...m, visible: false }));
+				dispatch({ type: reducerCases.SET_EDIT_PROFILE_PAGE });
+			},
+		},
+		{
+			name: 'New chat',
+			callBack: () => {
+				setMenu((m) => ({ ...m, visible: false }));
+				dispatch({ type: reducerCases.SET_ALL_CONTACTS_PAGE });
+			},
+		},
+		{
+			name: 'Settings',
+			callBack: () => {
+				setMenu((m) => ({ ...m, visible: false }));
+				dispatch({ type: reducerCases.SET_SETTINGS_PAGE, page: 'main' });
+			},
+		},
+		{
+			name: 'Log out',
+			callBack: () => {
+				setMenu((m) => ({ ...m, visible: false }));
 				router.push('/logout');
 			},
 		},
 	];
 
-	const handleAllContactsPage = () => {
-		dispatch({ type: reducerCases.SET_ALL_CONTACTS_PAGE });
-	};
-
-	const handleEditProfilePage = () => {
-		dispatch({ type: reducerCases.SET_EDIT_PROFILE_PAGE });
-	};
-
 	return (
-		<div className="h-16 px-4 py-3 flex justify-between items-center z-20 w-full bg-panel-header-background dark:bg-gray-200  dark:text-black ">
-			<div className="cursor-pointer" onClick={handleEditProfilePage}>
+		<div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-conversation-border bg-panel-header-background px-4">
+			{/* Phones show the profile photo here; larger screens have it in the left menu. */}
+			<button
+				className="flex min-w-0 items-center gap-3 rounded-full pr-2 hover:opacity-90 md:hidden"
+				onClick={() => dispatch({ type: reducerCases.SET_EDIT_PROFILE_PAGE })}
+				title="Your profile"
+			>
 				<Avatar type="sm" image={userInfo?.profileImage} />
-			</div>
-			<div className="flex gap-6">
-				<RiChatNewFill
-					className="text-panel-header-icon cursor-pointer text-2xl  dark:text-black"
+			</button>
+			<h1 className="flex-1 truncate text-xl font-semibold text-primary-strong">Chats</h1>
+			<div className="flex items-center gap-1">
+				<span className="md:hidden">
+					<ThemeToggle />
+				</span>
+				<button
+					className={iconButton}
 					title="New chat"
-					onClick={handleAllContactsPage}
-				/>
-				<>
-					<BsThreeDotsVertical
-						className="text-panel-header-icon cursor-pointer text-2xl  dark:text-black"
-						title="Menu"
-						onClick={(e) => showContextMenu(e)}
-						id="context-opener"
+					aria-label="New chat"
+					onClick={() => dispatch({ type: reducerCases.SET_ALL_CONTACTS_PAGE })}
+				>
+					<RiChatNewLine size={20} />
+				</button>
+				<button
+					className={iconButton}
+					title="Menu"
+					aria-label="Menu"
+					onClick={openMenu}
+					id="context-opener"
+				>
+					<BsThreeDotsVertical size={18} className="pointer-events-none" />
+				</button>
+				{menu.visible && (
+					<ContextMenu
+						options={menuOptions}
+						coordinates={{ x: menu.x, y: menu.y }}
+						contextMenu={menu.visible}
+						setContextMenu={(v) => setMenu((m) => ({ ...m, visible: v }))}
 					/>
-
-					{isContextMenuVisible && (
-						<ContextMenu
-							options={contextMenuOptions}
-							coordinates={contextMenuCoordinates}
-							contextMenu={isContextMenuVisible}
-							setContextMenu={setIsContextMenuVisible}
-						/>
-					)}
-				</>
+				)}
 			</div>
 		</div>
 	);
