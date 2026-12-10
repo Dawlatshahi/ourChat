@@ -42,7 +42,7 @@ export default function IncomingCallCard({ call, kind }) {
 				? { type: reducerCases.SET_VIDEO_CALL, videoCall: active }
 				: { type: reducerCases.SET_VOICE_CALL, voiceCall: active }
 		);
-		socket.current.emit('accept-incoming-call', { id: call.id });
+		// The call screen tells the caller we accepted once it is ready to connect.
 	};
 
 	const decline = () => {

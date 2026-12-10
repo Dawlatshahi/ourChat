@@ -223,9 +223,11 @@ export default function Container({ data }) {
 					RING_TIMEOUT_MS
 				);
 			} else {
-				// The callee waits for the caller's offer; handle any that arrived early.
+				// Ready for the caller's offer: only now tell them we accepted,
+				// so their offer cannot arrive before we are listening.
 				createPeerConnection();
 				while (pendingSignals.length) await handleSignal(pendingSignals.shift());
+				s.emit('accept-incoming-call', { id: peerId });
 			}
 		};
 		start();
