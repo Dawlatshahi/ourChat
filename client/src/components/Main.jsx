@@ -145,6 +145,12 @@ export default function Main() {
 		});
 
 		s.on('incoming-voice-call', ({ from, roomId, callType }) => {
+			// Already busy on a call: turn the new one down straight away.
+			const busy = stateRef.current;
+			if (busy.voiceCall || busy.videoCall || busy.incomingVoiceCall || busy.incomingVideoCall) {
+				s.emit('reject-voice-call', { from: from.id });
+				return;
+			}
 			dispatch({
 				type: reducerCases.SET_INCOMING_VOICE_CALL,
 				incomingVoiceCall: { ...from, roomId, callType },
@@ -152,11 +158,18 @@ export default function Main() {
 		});
 
 		s.on('voice-call-rejected', () => {
+			if (stateRef.current.voiceCall) toast.info('Call declined.');
 			dispatch({ type: reducerCases.SET_INCOMING_VOICE_CALL, incomingVoiceCall: undefined });
 			dispatch({ type: reducerCases.SET_VOICE_CALL, voiceCall: undefined });
 		});
 
 		s.on('incoming-video-call', ({ from, roomId, callType }) => {
+			// Already busy on a call: turn the new one down straight away.
+			const busy = stateRef.current;
+			if (busy.voiceCall || busy.videoCall || busy.incomingVoiceCall || busy.incomingVideoCall) {
+				s.emit('reject-video-call', { from: from.id });
+				return;
+			}
 			dispatch({
 				type: reducerCases.SET_INCOMING_VIDEO_CALL,
 				incomingVideoCall: { ...from, roomId, callType },
@@ -164,8 +177,19 @@ export default function Main() {
 		});
 
 		s.on('video-call-rejected', () => {
+			if (stateRef.current.videoCall) toast.info('Call declined.');
 			dispatch({ type: reducerCases.SET_INCOMING_VIDEO_CALL, incomingVideoCall: undefined });
 			dispatch({ type: reducerCases.SET_VIDEO_CALL, videoCall: undefined });
+		});
+
+		// The caller hung up while the call was still ringing here.
+		s.on('call-ended', ({ from }) => {
+			const { incomingVoiceCall: voice, incomingVideoCall: video } = stateRef.current;
+			const ringing = voice?.id === from ? voice : video?.id === from ? video : null;
+			if (ringing) {
+				toast.info(`Missed call from ${ringing.name}`);
+				dispatch({ type: reducerCases.END_CALL });
+			}
 		});
 
 		const offline = () => {

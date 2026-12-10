@@ -22,7 +22,7 @@ ourChat started as my bachelor capstone project and was later rebuilt for produc
 - **Rich messages:** photos (with a full-screen viewer), voice notes with a waveform, emoji.
 - **Reply, react, edit and delete** messages. Edits and deletes update live for both people.
 - **Search** your chats and the messages inside a conversation.
-- **Voice and video calls** with ZegoCloud.
+- **Voice and video calls** with WebRTC: peer-to-peer audio and video, mute and camera controls, call timer, missed-call and busy handling. Free, with no third-party call service.
 - **Notifications:** desktop pop-ups and a sound for new messages, unread count in the tab title.
 - **Settings:** light, dark or system theme, chat wallpaper, Enter to send, notification options.
 - **Keyboard shortcuts:** `Alt+N` new chat, `Ctrl/⌘+K` search, `Alt+S` settings, `Esc` close.
@@ -34,7 +34,7 @@ ourChat started as my bachelor capstone project and was later rebuilt for produc
 | --- | --- |
 | Client | Next.js 16, React 19, Tailwind CSS, Socket.IO client, Firebase Auth |
 | Server | Node.js, Express, Socket.IO, Prisma, PostgreSQL, Firebase Admin, Multer |
-| Media and calls | Cloudinary (uploads), ZegoCloud (calls) |
+| Media and calls | Cloudinary (uploads), WebRTC with Socket.IO signalling (calls) |
 | Hosting | Vercel (client), Render (server), Neon (database) |
 
 ## Security
@@ -64,7 +64,7 @@ You need **Node.js 20+**, **Yarn 1** and **Docker Desktop**.
    ```
 
    - **Firebase:** create a project, enable Google sign-in, and copy the web app config into `client/.env.local` and the project ID into `server/.env`.
-   - **ZegoCloud** (optional, for calls): create a project and put the same app ID in both files.
+   - **Calls** need no setup. If calls fail on strict networks, you can add a TURN server with the optional `NEXT_PUBLIC_TURN_*` values.
    - **Cloudinary** (optional): leave `CLOUDINARY_URL` empty to keep uploads on your disk.
 
 3. Start the database, server and client together:

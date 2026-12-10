@@ -163,6 +163,25 @@ io.on('connection', (socket) => {
 		}
 	});
 
+	// WebRTC signalling: offers, answers and ICE candidates are passed
+	// between the two people in a call. Audio and video then flow directly
+	// between their browsers, never through this server.
+	socket.on('webrtc-signal', ({ to, signal } = {}) => {
+		if (!signal || typeof signal !== 'object') return;
+		const sendUserSocket = onlineUsers.get(to);
+		if (sendUserSocket) {
+			socket.to(sendUserSocket).emit('webrtc-signal', { from: userId, signal });
+		}
+	});
+
+	// Either person hung up (or the caller cancelled before an answer).
+	socket.on('end-call', ({ to } = {}) => {
+		const sendUserSocket = onlineUsers.get(to);
+		if (sendUserSocket) {
+			socket.to(sendUserSocket).emit('call-ended', { from: userId });
+		}
+	});
+
 	socket.on('send-msg', (data) => {
 		// Only relay messages that this user actually sent.
 		if (!data?.message || data.message.senderId !== userId) return;

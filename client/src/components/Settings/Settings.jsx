@@ -228,7 +228,7 @@ function HelpSettings() {
 				<h3 className="font-semibold">Built with</h3>
 				<p className="mt-1 text-secondary">
 					Next.js, React, Tailwind CSS, Socket.IO, Express, Prisma, PostgreSQL,
-					Firebase Authentication and ZegoCloud.
+					Firebase Authentication and WebRTC.
 				</p>
 			</div>
 			<div className="flex flex-col gap-2">

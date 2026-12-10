@@ -8,7 +8,6 @@ const PROFILE_ROUTE = `${HOST}/api/auth`;
 export const onBoardUserRoute = `${authRoute}/onboarduser`;
 export const CHECK_USER_ROUTE = `${authRoute}/check-user`;
 export const GET_ALL_CONTACTS = `${authRoute}/get-contacts`;
-export const GET_CALL_TOKEN = `${authRoute}/generate-token`;
 
 export const ADD_MESSAGE_ROUTE = `${MESSAGES_ROUTE}/add-message`;
 // Usage: `${GET_MESSAGES_ROUTE}/${otherUserId}`

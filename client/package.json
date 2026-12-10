@@ -22,8 +22,7 @@
 		"react-toastify": "^11.0.5",
 		"socket.io-client": "^4.8.4",
 		"tailwindcss": "^3.4.19",
-		"wavesurfer.js": "^6.6.4",
-		"zego-express-engine-webrtc": "2.26.0"
+		"wavesurfer.js": "^6.6.4"
 	},
 	"engines": {
 		"node": ">=20.9.0"

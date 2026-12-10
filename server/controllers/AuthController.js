@@ -1,5 +1,4 @@
 import getPrismaInstance from '../utils/PrismaClient.js';
-import { generateToken04 } from '../utils/TokenGenerator.js';
 
 // The email always comes from the verified Firebase token (req.authEmail),
 // never from the request body.
@@ -95,29 +94,5 @@ export const getAllUsers = async (req, res, next) => {
 		return res.status(200).send({ users: usersGroupedByInitialLetter });
 	} catch (error) {
 		next(error);
-	}
-};
-
-// Issues a ZegoCloud call token for the logged-in user only.
-export const generateToken = (req, res, next) => {
-	try {
-		const appID = parseInt(process.env.ZEGO_APP_ID);
-		const serverSecret = process.env.ZEGO_APP_SECRET;
-		const userId = String(req.userId);
-		const effectiveTimeInSeconds = 3600;
-		const payload = '';
-		if (!appID || !serverSecret) {
-			return res.status(500).send('Calls are not configured on the server');
-		}
-		const token = generateToken04(
-			appID,
-			userId,
-			serverSecret,
-			effectiveTimeInSeconds,
-			payload
-		);
-		return res.status(200).json({ token });
-	} catch (err) {
-		next(err);
 	}
 };

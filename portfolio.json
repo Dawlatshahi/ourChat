@@ -12,16 +12,18 @@
     { "value": "2", "label": "Themes, light and dark" }
   ],
   "problem": "My capstone chat app worked only on my laptop. It had no authentication on its API, private keys inside the source code, and a dated UI, so it could not be shown publicly or used safely.",
-  "tools": ["Next.js", "React", "Tailwind CSS", "Node.js", "Express", "Socket.IO", "Prisma", "PostgreSQL", "Firebase Auth", "Cloudinary", "Vercel", "Render", "Neon"],
+  "tools": ["Next.js", "React", "Tailwind CSS", "Node.js", "Express", "Socket.IO", "Prisma", "PostgreSQL", "Firebase Auth", "Cloudinary", "WebRTC", "Vercel", "Render", "Neon"],
   "approach": [
     "Secured the API: every request and socket connection is verified with the user's Firebase ID token, and the server takes the user's identity from the token, never from the request body.",
     "Removed hardcoded keys, moved all config to environment files, and upgraded to Next.js 16 and React 19 with zero known vulnerabilities in the client's production dependencies.",
     "Redesigned the UI in a WhatsApp-Web-style layout with a navigation rail, a settings panel, light and dark themes and keyboard shortcuts.",
+    "Replaced a paid call SDK with my own WebRTC voice and video calls, using the Socket.IO server for signalling so calls stay free.",
     "Moved file uploads to Cloudinary and deployed the client to Vercel, the server to Render and the database to Neon, all on free tiers."
   ],
   "outcome": [
     "Live app with Google sign-in, real-time messages, typing and online status, read receipts, replies, reactions, edits and deletes.",
     "Photos with a full-screen viewer, voice notes with a waveform, emoji, and message search.",
+    "Peer-to-peer voice and video calls with mute, camera toggle, a call timer, and missed-call and busy handling.",
     "Desktop notifications, sounds and unread counts, with settings to control each of them.",
     "A wake-up screen covers the free server's cold start, so first-time visitors see progress instead of an error."
   ],

@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import {
 	checkUser,
-	generateToken,
 	getAllUsers,
 	onBoardUser,
 	updateProfile,
@@ -19,7 +18,6 @@ router.post('/onBoardUser', requireFirebaseAuth, onBoardUser);
 
 // Need an onboarded user.
 router.get('/get-contacts', requireUser, getAllUsers);
-router.get('/generate-token', requireUser, generateToken);
 router.post('/update-profile', requireUser, updateProfile);
 
 export default router;
