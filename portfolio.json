@@ -1,31 +1,35 @@
 {
   "title": "ourChat: Real-Time Chat App",
   "category": "JavaScript",
-  "summary": "A full-stack chat app with Google sign-in, live messaging, photos, voice notes and calls. It started as my bachelor capstone and was rebuilt for production on free cloud hosting.",
-  "year": "2026",
-  "tags": ["Next.js", "React", "Node.js", "Socket.IO", "PostgreSQL", "Full-stack"],
+  "summary": "My bachelor capstone project for the Information Technology degree at Cyprus International University: a full-stack web chat app, similar to WhatsApp Web, with instant messaging, photos, voice notes, and voice and video calls.",
+  "year": "2024",
+  "tags": ["Capstone", "Full-stack", "Next.js", "Node.js", "Socket.IO", "WebRTC", "PostgreSQL"],
   "image": "docs/screenshots/welcome-dark.png",
   "imageAlt": "ourChat in dark mode: left icon rail, chat list and a welcome card with quick actions",
   "metrics": [
-    { "value": "$0", "label": "Monthly hosting cost" },
-    { "value": "100%", "label": "API routes and sockets behind token checks" },
-    { "value": "2", "label": "Themes, light and dark" }
+    { "value": "Real-time", "label": "Messages, typing and online status via WebSockets" },
+    { "value": "Voice + video", "label": "Peer-to-peer calls in the browser" },
+    { "value": "$0", "label": "Monthly hosting cost" }
   ],
-  "problem": "My capstone chat app worked only on my laptop. It had no authentication on its API, private keys inside the source code, and a dated UI, so it could not be shown publicly or used safely.",
-  "tools": ["Next.js", "React", "Tailwind CSS", "Node.js", "Express", "Socket.IO", "Prisma", "PostgreSQL", "Firebase Auth", "Cloudinary", "WebRTC", "Vercel", "Render", "Neon"],
+  "problem": "As my capstone project, I set out to build a complete messaging app from scratch, the kind people use every day, to show I can design and deliver a real full-stack product: a web front end, a back-end API, a database, real-time communication, authentication and media handling, all working together.",
+  "tools": ["JavaScript", "React", "Next.js", "Tailwind CSS", "Node.js", "Express", "Socket.IO", "WebRTC", "Prisma", "PostgreSQL", "Firebase Authentication", "Cloudinary", "Docker", "Vercel", "Render", "Neon"],
   "approach": [
-    "Secured the API: every request and socket connection is verified with the user's Firebase ID token, and the server takes the user's identity from the token, never from the request body.",
-    "Removed hardcoded keys, moved all config to environment files, and upgraded to Next.js 16 and React 19 with zero known vulnerabilities in the client's production dependencies.",
-    "Redesigned the UI in a WhatsApp-Web-style layout with a navigation rail, a settings panel, light and dark themes and keyboard shortcuts.",
-    "Replaced a paid call SDK with my own WebRTC voice and video calls, using the Socket.IO server for signalling so calls stay free.",
-    "Moved file uploads to Cloudinary and deployed the client to Vercel, the server to Render and the database to Neon, all on free tiers."
+    "Front end: a Next.js and React app styled with Tailwind CSS, with a WhatsApp-Web-style layout (navigation rail, chat list, conversation view), light and dark themes, and a responsive design for phones and desktops.",
+    "Back end: a Node.js and Express REST API with a PostgreSQL database, accessed through the Prisma ORM, storing users, messages, reactions and read status.",
+    "Real time: a Socket.IO connection pushes new messages, typing indicators, online status and read receipts to the other person instantly.",
+    "Sign-in: users log in with their Google account through Firebase Authentication, and the server verifies every request and socket connection with the user's token.",
+    "Media and calls: photos and voice notes are uploaded to Cloudinary, and voice and video calls run peer to peer with WebRTC, using the Socket.IO server to set up the connection.",
+    "Deployment: the client is hosted on Vercel, the server on Render and the database on Neon, all on free plans."
   ],
   "outcome": [
-    "Live app with Google sign-in, real-time messages, typing and online status, read receipts, replies, reactions, edits and deletes.",
-    "Photos with a full-screen viewer, voice notes with a waveform, emoji, and message search.",
-    "Peer-to-peer voice and video calls with mute, camera toggle, a call timer, and missed-call and busy handling.",
-    "Desktop notifications, sounds and unread counts, with settings to control each of them.",
-    "A wake-up screen covers the free server's cold start, so first-time visitors see progress instead of an error."
+    "Google sign-in with onboarding that fills in your name and photo from your Google account.",
+    "One-to-one chats with instant delivery, typing indicator, online status, last seen and read receipts.",
+    "Photos with a full-screen viewer, voice notes with a waveform player, and emoji.",
+    "Reply to, react to, edit and delete messages, with changes shown live to both people.",
+    "Search for people and for messages inside a conversation.",
+    "Voice and video calls with mute, camera on/off and a call timer.",
+    "Desktop notifications, sounds and unread counts, plus settings for theme, wallpaper, Enter to send and keyboard shortcuts.",
+    "A live, publicly hosted app that anyone can try with a Google account."
   ],
   "gallery": [
     {

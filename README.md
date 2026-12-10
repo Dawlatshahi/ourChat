@@ -13,7 +13,7 @@
 
 ## About
 
-ourChat started as my bachelor capstone project and was later rebuilt for production: secured API, a new UI with light and dark themes, and free cloud hosting.
+ourChat is my bachelor capstone project for the Information Technology degree at Cyprus International University. It is a full-stack web chat app, similar to WhatsApp Web: people sign in with Google, find each other, and chat in real time with photos, voice notes, and voice and video calls. It was later polished for production with a secured API, a new light and dark UI, and free cloud hosting.
 
 ## Features
 
