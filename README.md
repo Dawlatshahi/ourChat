@@ -4,7 +4,7 @@
 
 **A real-time chat app with photos, voice notes, replies, reactions, and voice and video calls.**
 
-[Live demo](#) · [Report a bug](https://github.com/Dawlatshahi/ourChat/issues)
+[Live demo](https://ourchat-app.vercel.app) · [Report a bug](https://github.com/Dawlatshahi/ourChat/issues)
 
 <img src="docs/screenshots/welcome-dark.png" alt="ourChat in dark mode" width="49%" />
 <img src="docs/screenshots/settings-light.png" alt="ourChat settings in light mode" width="49%" />

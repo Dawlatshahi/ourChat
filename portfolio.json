@@ -1,0 +1,39 @@
+{
+  "title": "ourChat: Real-Time Chat App",
+  "category": "JavaScript",
+  "summary": "A full-stack chat app with Google sign-in, live messaging, photos, voice notes and calls. It started as my bachelor capstone and was rebuilt for production on free cloud hosting.",
+  "year": "2026",
+  "tags": ["Next.js", "React", "Node.js", "Socket.IO", "PostgreSQL", "Full-stack"],
+  "image": "docs/screenshots/welcome-dark.png",
+  "imageAlt": "ourChat in dark mode: left icon rail, chat list and a welcome card with quick actions",
+  "metrics": [
+    { "value": "$0", "label": "Monthly hosting cost" },
+    { "value": "100%", "label": "API routes and sockets behind token checks" },
+    { "value": "2", "label": "Themes, light and dark" }
+  ],
+  "problem": "My capstone chat app worked only on my laptop. It had no authentication on its API, private keys inside the source code, and a dated UI, so it could not be shown publicly or used safely.",
+  "tools": ["Next.js", "React", "Tailwind CSS", "Node.js", "Express", "Socket.IO", "Prisma", "PostgreSQL", "Firebase Auth", "Cloudinary", "Vercel", "Render", "Neon"],
+  "approach": [
+    "Secured the API: every request and socket connection is verified with the user's Firebase ID token, and the server takes the user's identity from the token, never from the request body.",
+    "Removed hardcoded keys, moved all config to environment files, and upgraded to Next.js 16 and React 19 with zero known vulnerabilities in the client's production dependencies.",
+    "Redesigned the UI in a WhatsApp-Web-style layout with a navigation rail, a settings panel, light and dark themes and keyboard shortcuts.",
+    "Moved file uploads to Cloudinary and deployed the client to Vercel, the server to Render and the database to Neon, all on free tiers."
+  ],
+  "outcome": [
+    "Live app with Google sign-in, real-time messages, typing and online status, read receipts, replies, reactions, edits and deletes.",
+    "Photos with a full-screen viewer, voice notes with a waveform, emoji, and message search.",
+    "Desktop notifications, sounds and unread counts, with settings to control each of them.",
+    "A wake-up screen covers the free server's cold start, so first-time visitors see progress instead of an error."
+  ],
+  "gallery": [
+    {
+      "image": "docs/screenshots/settings-light.png",
+      "caption": "Settings in light mode: theme, wallpaper, notifications and shortcuts",
+      "alt": "ourChat settings panel in light mode"
+    }
+  ],
+  "links": {
+    "live": "https://ourchat-app.vercel.app",
+    "code": "https://github.com/Dawlatshahi/ourChat"
+  }
+}
