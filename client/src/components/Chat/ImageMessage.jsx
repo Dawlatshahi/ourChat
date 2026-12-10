@@ -1,40 +1,30 @@
-import { useStateProvider } from '@/context/StateContext';
 import { HOST } from '@/utils/ApiRoutes';
-import { calculateTime } from '@/utils/CalculateTime';
-import Image from 'next/image';
-import React from 'react';
-import MessageStatus from '../common/MessageStatus';
+import React, { useState } from 'react';
+import ImageLightbox from '../common/ImageLightbox';
 
+// Photo inside a message bubble. Click to open it full screen.
 function ImageMessage({ message }) {
-	const [{ currentChatUser, userInfo }] = useStateProvider();
+	const [open, setOpen] = useState(false);
+	const src = message.message.startsWith('http')
+		? message.message
+		: `${HOST}/${message.message}`;
+
 	return (
-		<div
-			className={`p-1 rounded-lg ${
-				message.senderId === currentChatUser.id
-					? 'bg-incoming-background dark:bg-gray-500'
-					: 'bg-outgoing-background dark:bg-gray-700'
-			}`}
-		>
-			<div className="relative">
-				<Image
-					src={`${HOST}/${message.message}`}
-					className="rounded-lg"
-					alt="asset"
-					height={300}
-					width={300}
+		<>
+			<button
+				onClick={() => setOpen(true)}
+				className="block overflow-hidden rounded-xl"
+				aria-label="Open photo"
+			>
+				<img
+					src={src}
+					alt="Shared photo"
+					loading="lazy"
+					className="max-h-80 w-64 object-cover transition hover:opacity-90 sm:w-72"
 				/>
-				<div className="absolute bottom-1 right-1 flex items-end gap-1">
-					<span className="text-bubble-meta text-[11px] pt-1 min-w-fit">
-						{calculateTime(message.createdAt)}
-					</span>
-					<span className="text-bubble-meta">
-						{message.senderId === userInfo.id && (
-							<MessageStatus messageStatus={message.messageStatus} />
-						)}
-					</span>
-				</div>
-			</div>
-		</div>
+			</button>
+			{open && <ImageLightbox src={src} onClose={() => setOpen(false)} />}
+		</>
 	);
 }
 

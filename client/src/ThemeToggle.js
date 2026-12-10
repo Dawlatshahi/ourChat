@@ -1,41 +1,32 @@
-'use client';
-
+import { setSetting, useSettings } from '@/utils/settings';
 import { useEffect, useState } from 'react';
-import { BsSunFill } from 'react-icons/bs';
-import { FaMoon } from 'react-icons/fa';
+import { BsMoonStarsFill, BsSunFill } from 'react-icons/bs';
 
-const ThemeToggle = () => {
-	const [darkMode, setDarkMode] = useState(() => {
-		if (typeof window !== 'undefined') {
-			const theme = localStorage.getItem('theme');
-			return theme === 'dark';
-		}
-		return false;
-	});
+// One-click light/dark switch. The full choice (incl. "system") is in Settings > Chats.
+export default function ThemeToggle({ className = '' }) {
+	const { theme } = useSettings();
+	const [dark, setDark] = useState(false);
 
 	useEffect(() => {
-		if (darkMode) {
-			document.documentElement.classList.add('dark');
-			localStorage.setItem('theme', 'dark');
-		} else {
-			document.documentElement.classList.remove('dark');
-			localStorage.setItem('theme', 'light');
-		}
-	}, [darkMode]);
+		setDark(document.documentElement.classList.contains('dark'));
+	}, [theme]);
+
+	const toggle = () => {
+		setSetting('theme', dark ? 'light' : 'dark');
+		setDark(!dark);
+	};
 
 	return (
-		<div
-			className="relative w-10 h-6 flex items-center dark:bg-gray-600 bg-gray-600 cursor-pointer rounded-full p-1 z-40"
-			onClick={() => setDarkMode(!darkMode)}
+		<button
+			onClick={toggle}
+			title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+			aria-label="Toggle theme"
+			className={
+				className ||
+				'flex h-9 w-9 items-center justify-center rounded-full text-panel-header-icon hover:bg-background-default-hover transition'
+			}
 		>
-			<BsSunFill className="text-yellow-400 dark:text-white" size={12} />
-			<div
-				className="absolute dark:bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-300 bg-gray-100"
-				style={darkMode ? { left: '2px' } : { right: '2px' }}
-			></div>
-			<FaMoon className="ml-auto text-white" size={12} />
-		</div>
+			{dark ? <BsSunFill size={16} /> : <BsMoonStarsFill size={16} />}
+		</button>
 	);
-};
-
-export default ThemeToggle;
+}

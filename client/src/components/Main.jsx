@@ -1,250 +1,299 @@
 import { onAuthStateChanged } from 'firebase/auth';
-import React, { useEffect, useRef, useState } from 'react';
+import Head from 'next/head';
+import { useRouter } from 'next/router';
+import React, { useEffect, useRef } from 'react';
+import { toast } from 'react-toastify';
 import { io } from 'socket.io-client';
 
-import ThemeToggle from '@/ThemeToggle';
 import Chat from '@/components/Chat/Chat';
 import ChatList from '@/components/Chatlist/ChatList';
 import { useStateProvider } from '@/context/StateContext';
 import { reducerCases } from '@/context/constants';
 import { CHECK_USER_ROUTE, GET_MESSAGES_ROUTE, HOST } from '@/utils/ApiRoutes';
+import { getIdToken } from '@/utils/authToken';
+import { firebaseAuth } from '@/utils/FirebaseConfig';
+import { notifyNewMessage, requestNotificationPermission } from '@/utils/notify';
 import axios from 'axios';
-import { useRouter } from 'next/router';
-import { IoMdArrowBack, IoMdChatbubbles } from 'react-icons/io';
-import { IoLogoWechat } from 'react-icons/io5';
-import { decrypt } from '../services/encryption.service';
-import { firebaseAuth } from '../utils/FirebaseConfig';
 import VideoCall from './Call/VideoCall';
 import VoiceCall from './Call/VoiceCall';
 import SearchMessages from './Chat/SearchMessages';
 import Empty from './Empty';
+import NavRail from './NavRail';
 import IncomingCall from './common/IncomingCall';
 import IncomingVideoCall from './common/IncomingVideoCall';
 
 export default function Main() {
-	const [
-		{
-			userInfo,
-			currentChatUser,
-			videoCall,
-			voiceCall,
-			incomingVoiceCall,
-			incomingVideoCall,
-			messageSearch,
-			userContacts,
-		},
-		dispatch,
-	] = useStateProvider();
+	const [state, dispatch] = useStateProvider();
+	const {
+		userInfo,
+		currentChatUser,
+		videoCall,
+		voiceCall,
+		incomingVoiceCall,
+		incomingVideoCall,
+		messageSearch,
+		userContacts,
+	} = state;
 	const router = useRouter();
 	const socket = useRef();
-	const [redirectLogin, setRedirectLogin] = useState(false);
-	const [socketEvent, setSocketEvent] = useState(false);
-	const [isChatListVisible, setIsChatListVisible] = useState(true);
-	const [isSmallScreen, setIsSmallScreen] = useState(false);
 
+	// Socket handlers are created once, so they read the latest state from here.
+	const stateRef = useRef(state);
+	stateRef.current = state;
+
+	// Load the logged-in user's profile once Firebase restores the session.
 	useEffect(() => {
-		const handleResize = () => {
-			setIsSmallScreen(window.innerWidth < 768);
-		};
-		handleResize();
-		window.addEventListener('resize', handleResize);
-
-		return () => {
-			window.removeEventListener('resize', handleResize);
-		};
-	}, []);
-
-	useEffect(() => {
-		if (redirectLogin) router.push('/login');
-	}, [redirectLogin]);
-
-	onAuthStateChanged(firebaseAuth, async (currentUser) => {
-		if (!currentUser) setRedirectLogin(true);
-		if (!userInfo && currentUser?.email) {
-			const { data } = await axios.post(CHECK_USER_ROUTE, {
-				email: currentUser.email,
-			});
-			if (!data.status) {
+		const unsubscribe = onAuthStateChanged(firebaseAuth, async (currentUser) => {
+			if (!currentUser) {
 				router.push('/login');
+				return;
 			}
-
-			dispatch({
-				type: reducerCases.SET_USER_INFO,
-				userInfo: {
-					id: data?.data?.id,
-					email: data?.data?.email,
-					name: data?.data?.name,
-					profileImage: data?.data?.profilePicture,
-					status: data?.data?.about,
-				},
-			});
-		}
-	});
-
-	useEffect(() => {
-		if (userInfo) {
-			socket.current = io(HOST);
-			socket.current.emit('add-user', userInfo.id);
-			dispatch({ type: reducerCases.SET_SOCKET, socket });
-		}
-	}, [userInfo]);
-
-	useEffect(() => {
-		if (socket.current && !socketEvent) {
-			socket.current.on('msg-recieve', (data) => {
-				if (data.message.type === 'text') {
-					data.message.message = decrypt(data.message.message);
+			if (userInfo?.id) return;
+			try {
+				// The server reads the email from the login token.
+				const { data } = await axios.post(CHECK_USER_ROUTE);
+				if (!data.status) {
+					// Logged in with Google but no profile yet: finish onboarding.
+					dispatch({ type: reducerCases.SET_NEW_USER, newUser: true });
+					dispatch({
+						type: reducerCases.SET_USER_INFO,
+						userInfo: {
+							name: currentUser.displayName,
+							email: currentUser.email,
+							profileImage: currentUser.photoURL,
+							status: 'Available',
+						},
+					});
+					router.push('/onboarding');
+					return;
 				}
 				dispatch({
-					type: reducerCases.ADD_MESSAGE,
-					newMessage: {
-						...data.message,
+					type: reducerCases.SET_USER_INFO,
+					userInfo: {
+						id: data.data.id,
+						email: data.data.email,
+						name: data.data.name,
+						profileImage: data.data.profilePicture,
+						status: data.data.about,
 					},
 				});
-			});
+			} catch (err) {
+				console.error('Could not load your profile:', err);
+				toast.error('Could not reach the server. Is it running?');
+			}
+		});
+		return unsubscribe;
+	}, [userInfo?.id]);
 
-			socket.current.on('online-users', ({ onlineUsers }) => {
-				dispatch({
-					type: reducerCases.SET_ONLINE_USERS,
-					onlineUsers,
-				});
-			});
-
-			socket.current.on('mark-read-recieve', ({ id, recieverId }) => {
-				dispatch({
-					type: reducerCases.SET_MESSAGES_READ,
-					id,
-					recieverId,
-				});
-			});
-
-			socket.current.on('incoming-voice-call', ({ from, roomId, callType }) => {
-				dispatch({
-					type: reducerCases.SET_INCOMING_VOICE_CALL,
-					incomingVoiceCall: { ...from, roomId, callType },
-				});
-			});
-
-			socket.current.on('voice-call-rejected', () => {
-				dispatch({
-					type: reducerCases.SET_INCOMING_VOICE_CALL,
-					incomingVoiceCall: undefined,
-				});
-				dispatch({
-					type: reducerCases.SET_VOICE_CALL,
-					voiceCall: undefined,
-				});
-			});
-
-			socket.current.on('incoming-video-call', ({ from, roomId, callType }) => {
-				dispatch({
-					type: reducerCases.SET_INCOMING_VIDEO_CALL,
-					incomingVideoCall: { ...from, roomId, callType },
-				});
-			});
-
-			socket.current.on('video-call-rejected', () => {
-				dispatch({
-					type: reducerCases.SET_INCOMING_VIDEO_CALL,
-					incomingVideoCall: undefined,
-				});
-				dispatch({
-					type: reducerCases.SET_VIDEO_CALL,
-					videoCall: undefined,
-				});
-			});
-
-			setSocketEvent(true);
-		}
-	}, [socket.current]);
-
+	// Ask for notification permission after the first click (browsers require a user action).
 	useEffect(() => {
-		const getMessages = async () => {
-			const {
-				data: { messages },
-			} = await axios.get(
-				`${GET_MESSAGES_ROUTE}/${userInfo.id}/${currentChatUser.id}`
-			);
-			for (let i = 0; i < messages.length; i++) {
-				if (messages[i].type === 'text') {
-					messages[i].message = decrypt(messages[i].message);
+		const ask = () => requestNotificationPermission();
+		document.addEventListener('click', ask, { once: true });
+		return () => document.removeEventListener('click', ask);
+	}, []);
+
+	// One socket per logged-in user. All listeners live on that socket and
+	// everything is cleaned up when the user changes or the page unmounts.
+	useEffect(() => {
+		if (!userInfo?.id) return;
+
+		const s = io(HOST, {
+			// The server identifies the user from this token.
+			auth: async (cb) => cb({ token: await getIdToken() }),
+		});
+		socket.current = s;
+		dispatch({ type: reducerCases.SET_SOCKET, socket });
+
+		s.on('connect_error', (err) => {
+			console.warn('Socket connection failed:', err.message);
+		});
+
+		s.on('msg-recieve', (data) => {
+			const message = data.message;
+			dispatch({ type: reducerCases.SET_TYPING, userId: message.senderId, isTyping: false });
+			dispatch({ type: reducerCases.ADD_MESSAGE, newMessage: { ...message } });
+
+			const { currentChatUser: openChat } = stateRef.current;
+			if (document.hidden || openChat?.id !== message.senderId) {
+				notifyNewMessage(message);
+			}
+		});
+
+		s.on('message-deleted', ({ id }) => {
+			dispatch({ type: reducerCases.DELETE_MESSAGE, messageId: id });
+		});
+
+		s.on('message-updated', (message) => {
+			dispatch({ type: reducerCases.UPDATE_MESSAGE, message });
+		});
+
+		s.on('typing', ({ from, isTyping }) => {
+			dispatch({ type: reducerCases.SET_TYPING, userId: from, isTyping });
+		});
+
+		s.on('user-last-seen', ({ userId, lastSeen }) => {
+			dispatch({ type: reducerCases.SET_LAST_SEEN, userId, lastSeen });
+			dispatch({ type: reducerCases.SET_TYPING, userId, isTyping: false });
+		});
+
+		s.on('online-users', ({ onlineUsers }) => {
+			dispatch({ type: reducerCases.SET_ONLINE_USERS, onlineUsers });
+		});
+
+		s.on('mark-read-recieve', ({ id, recieverId }) => {
+			dispatch({ type: reducerCases.SET_MESSAGES_READ, id, recieverId });
+		});
+
+		s.on('incoming-voice-call', ({ from, roomId, callType }) => {
+			dispatch({
+				type: reducerCases.SET_INCOMING_VOICE_CALL,
+				incomingVoiceCall: { ...from, roomId, callType },
+			});
+		});
+
+		s.on('voice-call-rejected', () => {
+			dispatch({ type: reducerCases.SET_INCOMING_VOICE_CALL, incomingVoiceCall: undefined });
+			dispatch({ type: reducerCases.SET_VOICE_CALL, voiceCall: undefined });
+		});
+
+		s.on('incoming-video-call', ({ from, roomId, callType }) => {
+			dispatch({
+				type: reducerCases.SET_INCOMING_VIDEO_CALL,
+				incomingVideoCall: { ...from, roomId, callType },
+			});
+		});
+
+		s.on('video-call-rejected', () => {
+			dispatch({ type: reducerCases.SET_INCOMING_VIDEO_CALL, incomingVideoCall: undefined });
+			dispatch({ type: reducerCases.SET_VIDEO_CALL, videoCall: undefined });
+		});
+
+		const offline = () => {
+			toast.info('That person is offline right now.');
+			dispatch({ type: reducerCases.END_CALL });
+		};
+		s.on('voice-call-offline', offline);
+		s.on('video-call-offline', offline);
+
+		return () => {
+			s.disconnect();
+		};
+	}, [userInfo?.id]);
+
+	// Load the conversation whenever a chat is opened.
+	useEffect(() => {
+		if (!currentChatUser?.id) return;
+		let cancelled = false;
+		dispatch({ type: reducerCases.SET_MESSAGES_LOADING, value: true });
+		axios
+			.get(`${GET_MESSAGES_ROUTE}/${currentChatUser.id}`)
+			.then(({ data: { messages } }) => {
+				if (!cancelled) dispatch({ type: reducerCases.SET_MESSAGES, messages });
+			})
+			.catch((err) => {
+				console.error(err);
+				toast.error('Could not load messages.');
+			})
+			.finally(() => {
+				if (!cancelled) dispatch({ type: reducerCases.SET_MESSAGES_LOADING, value: false });
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, [currentChatUser?.id]);
+
+	// Keyboard shortcuts (listed in Settings > Keyboard shortcuts).
+	useEffect(() => {
+		const onKey = (e) => {
+			const s = stateRef.current;
+			if (s.videoCall || s.voiceCall) return;
+			const mod = e.metaKey || e.ctrlKey;
+			if (e.altKey && !mod) {
+				const action = {
+					KeyN: { type: reducerCases.SET_ALL_CONTACTS_PAGE },
+					KeyS: { type: reducerCases.SET_SETTINGS_PAGE, page: 'main' },
+					KeyP: { type: reducerCases.SET_EDIT_PROFILE_PAGE },
+				}[e.code];
+				if (!action) return;
+				e.preventDefault();
+				// "New chat" toggles, so only open it when it is closed.
+				if (action.type === reducerCases.SET_ALL_CONTACTS_PAGE && s.contactsPage) return;
+				dispatch(action);
+				return;
+			}
+			if (mod && e.key.toLowerCase() === 'k') {
+				e.preventDefault();
+				dispatch({ type: reducerCases.SET_DEFAULT_PAGE });
+				setTimeout(() => document.getElementById('chat-search')?.focus(), 0);
+				return;
+			}
+			if (e.key === 'Escape') {
+				if (s.contactsPage || s.editProfilePage || s.settingsPage) {
+					dispatch({ type: reducerCases.SET_DEFAULT_PAGE });
+				} else if (s.messageSearch) {
+					dispatch({ type: reducerCases.SET_MESSAGES_SEARCH });
+				} else if (s.currentChatUser) {
+					dispatch({ type: reducerCases.SET_EXIT_CHAT });
 				}
 			}
-			dispatch({ type: reducerCases.SET_MESSAGES, messages });
 		};
-		if (
-			currentChatUser &&
-			userContacts.findIndex((contact) => contact.id === currentChatUser.id) !==
-				-1
-		) {
-			getMessages();
-			if (window.innerWidth < 768) {
-				setIsChatListVisible(false);
-			}
-		}
-	}, [currentChatUser]);
+		window.addEventListener('keydown', onKey);
+		return () => window.removeEventListener('keydown', onKey);
+	}, []);
 
-	const toggleChatListVisibility = () => {
-		setIsChatListVisible(!isChatListVisible);
-	};
+	const unreadTotal = userContacts.reduce(
+		(sum, contact) => sum + (contact.totalUnreadMessages || 0),
+		0
+	);
+
+	const inCall = Boolean(videoCall || voiceCall);
 
 	return (
-		<div className="dark:bg-white bg-panel-header-background min-w-screen sm:w-auto">
-			{!voiceCall && !videoCall && (
-				<div className="flex flex-1 justify-between dark:bg-gray-200 bg-panel-header-background h-[6vh] p-2 pt-2 border dark:border-gray-300 border-gray-700 w-screen sm:w-auto pr-4 ">
-					<button
-						className="flex items-center sm:block md:hidden text-white dark:text-black mt-1"
-						onClick={toggleChatListVisibility}
-					>
-						{isChatListVisible ? (
-							<div className="flex items-center">
-								<IoMdArrowBack className="h-6 w-6 mr-1" />
-							</div>
-						) : (
-							<div className="flex items-center">
-								<IoMdChatbubbles className="h-6 w-6 mr-1" />
-								<span className="text-sm">Chat List</span>
-							</div>
-						)}
-					</button>
-					<IoLogoWechat className="text-gray-400 h-8 w-auto dark:text-gray-600 pl-8" />
-					<div className="mt-1">
-						<ThemeToggle className="" />
-					</div>
-				</div>
-			)}
-			{incomingVoiceCall && <IncomingCall />}
-			{incomingVideoCall && <IncomingVideoCall />}
+		<>
+			<Head>
+				<title>{unreadTotal ? `(${unreadTotal}) ourChat` : 'ourChat'}</title>
+			</Head>
+			<div className="h-[100dvh] w-full overflow-hidden bg-app">
+				{incomingVoiceCall && <IncomingCall />}
+				{incomingVideoCall && <IncomingVideoCall />}
 
-			{videoCall && (
-				<div className="h-screen w-screen max-h-full max-w-full overflow-hidden">
-					<VideoCall />
-				</div>
-			)}
-			{voiceCall && (
-				<div className="h-screen w-screen max-h-full max-w-full overflow-hidden">
-					<VoiceCall />
-				</div>
-			)}
-			{!videoCall && !voiceCall && (
-				<div className="grid md:grid-cols-main sm:grid-cols-1 w-screen max-w-screen lg:w-auto md:w-auto sm:w-auto">
-					{isChatListVisible || (currentChatUser && !isSmallScreen) ? (
-						<ChatList className="block md:block sm:hidden" />
-					) : null}
-					{!isChatListVisible || currentChatUser ? (
+				{videoCall && (
+					<div className="h-full w-full overflow-hidden">
+						<VideoCall />
+					</div>
+				)}
+				{voiceCall && (
+					<div className="h-full w-full overflow-hidden">
+						<VoiceCall />
+					</div>
+				)}
+
+				{!inCall && (
+					<div className="flex h-full w-full">
+					<NavRail unreadTotal={unreadTotal} />
+					<div className="grid h-full min-w-0 flex-1 grid-cols-1 md:grid-cols-main">
+						{/* On phones show either the list or the open chat; on larger screens both. */}
 						<div
-							className={
-								messageSearch ? 'grid grid-cols-2 w-full' : 'grid-cols-1 '
-							}
+							className={`h-full min-h-0 ${currentChatUser ? 'hidden md:block' : 'block'}`}
 						>
-							{currentChatUser ? <Chat /> : <Empty />}
-							{messageSearch && <SearchMessages />}
+							<ChatList />
 						</div>
-					) : (
-						!currentChatUser && <Empty />
-					)}
-				</div>
-			)}
-		</div>
+						<div
+							className={`h-full min-h-0 ${currentChatUser ? 'flex' : 'hidden md:flex'}`}
+						>
+							<div className={`h-full min-w-0 ${messageSearch ? 'hidden lg:flex lg:flex-1' : 'flex flex-1'}`}>
+								{currentChatUser ? <Chat /> : <Empty />}
+							</div>
+							{messageSearch && currentChatUser && (
+								<div className="h-full w-full lg:w-96 lg:shrink-0">
+									<SearchMessages />
+								</div>
+							)}
+						</div>
+					</div>
+					</div>
+				)}
+			</div>
+		</>
 	);
 }

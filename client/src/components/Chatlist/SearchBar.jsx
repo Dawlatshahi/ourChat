@@ -1,32 +1,31 @@
 import { useStateProvider } from '@/context/StateContext';
 import { reducerCases } from '@/context/constants';
-import { useState } from 'react';
-import { BiArrowBack, BiFilter, BiSearchAlt2 } from 'react-icons/bi';
+import { BiSearchAlt2 } from 'react-icons/bi';
+import { IoClose } from 'react-icons/io5';
 
 export default function SearchBar() {
 	const [{ contactSearch }, dispatch] = useStateProvider();
+	const setSearch = (value) =>
+		dispatch({ type: reducerCases.SET_CONTACT_SEARCH, contactSearch: value });
 
 	return (
-		<div className="bg-search-input-container-background flex py-3 pl-3 pr-3 items-center gap-3 h-14 dark:bg-white">
-			<div className="bg-panel-header-background flex items-center gap-5 px-3 py-1 rounded-lg flex-grow dark:bg-gray-300 dark:text-gray-900">
-				<div>
-					<BiSearchAlt2 className="text-panel-header-icon cursor-pointer text-l dark:text-gray-900" />
-				</div>
-				<div className="">
-					<input
-						type="text"
-						placeholder="Search for chat"
-						className="bg-transparent text-sm focus:outline-none text-white w-full dark:text-gray-900"
-						value={contactSearch}
-						onChange={(e) =>
-							dispatch({
-								type: reducerCases.SET_CONTACT_SEARCH,
-								contactSearch: e.target.value,
-							})
-						}
-					/>
-				</div>
-			</div>
+		<div className="shrink-0 px-3 py-2">
+			<label className="flex h-10 items-center gap-3 rounded-full bg-input-background px-4 text-panel-header-icon focus-within:ring-2 focus-within:ring-accent/40">
+				<BiSearchAlt2 className="shrink-0" />
+				<input
+					id="chat-search"
+					type="text"
+					placeholder="Search chats"
+					className="w-full bg-transparent text-sm text-primary-strong placeholder:text-secondary focus:outline-none"
+					value={contactSearch}
+					onChange={(e) => setSearch(e.target.value)}
+				/>
+				{contactSearch && (
+					<button onClick={() => setSearch('')} aria-label="Clear search">
+						<IoClose />
+					</button>
+				)}
+			</label>
 		</div>
 	);
 }

@@ -57,7 +57,7 @@ function Container({ data }) {
 			try {
 				const {
 					data: { token },
-				} = await axios.get(`${GET_CALL_TOKEN}/${userInfo.id}`);
+				} = await axios.get(GET_CALL_TOKEN);
 				setToken(token);
 			} catch (err) {
 				console.log(err);
@@ -176,7 +176,7 @@ function Container({ data }) {
 	return (
 		<div
 			className="border-conversation-border border-l w-full bg-conversation-panel-background flex flex-col h-[100vh] overflow-hidden
-items-center justify-center text-white "
+items-center justify-center text-primary-strong "
 		>
 			<div className="flex flex-col gap-3 items-center">
 				<span className="text-4xl">{data.name}</span>

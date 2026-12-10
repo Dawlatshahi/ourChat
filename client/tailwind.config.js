@@ -1,43 +1,46 @@
 /** @type {import('tailwindcss').Config} */
+// Colours are CSS variables (see src/styles/globals.css), so every class
+// works in both themes: light by default, dark when <html class="dark">.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 module.exports = {
 	content: ['./src/**/*.{js,jsx,ts,tsx}'],
+	darkMode: 'class',
 	theme: {
 		extend: {
-			backgroundImage: {
-				'chat-background': "url('/chat-bg.png')",
-				'chat-light-bg': "url('/bg-light.png')",
-			},
 			colors: {
-				dark: '#D3D3D3',
-				medium: '#293245',
-
-				secondary: '#8696a0',
-				'teal-light': '#7ae3c3',
-				'photopicker-overlay-background': 'rgba(30,42,49,0.8)',
-				'dropdown-background': '#1b2433',
-				'dropdown-background-hover': '#182229',
-				'input-background': ' #141f29',
-				'primary-strong': '#e9edef',
-				'panel-header-background': '#1e3347',
-				'panel-header-icon': '#aebac1',
-				'icon-lighter': '#8696a0',
-				'icon-green': '#00a884',
-				'search-input-container-background': '#121c29',
-				'conversation-border': 'rgba(134,150,160,0.15)',
-				'conversation-panel-background': '#111b29',
-				'background-default-hover': '#1e3347',
-				'incoming-background': '#1f2938',
-				'outgoing-background': '#033a5c',
-				'bubble-meta': 'hsla(0,0%,100%,0.6)',
-				'icon-ack': '#53bdeb',
-				'login-bg': '#0c2844',
-				'empty-border': '#123566',
+				app: v('app'),
+				surface: v('surface'),
+				medium: v('surface'),
+				secondary: v('muted'),
+				'photopicker-overlay-background': 'rgba(15,23,42,0.8)',
+				'dropdown-background': v('dropdown'),
+				'dropdown-background-hover': v('hover'),
+				'input-background': v('input'),
+				'primary-strong': v('text'),
+				'panel-header-background': v('panel'),
+				'panel-header-icon': v('icon'),
+				'icon-lighter': v('muted'),
+				accent: v('accent'),
+				online: '#22c55e',
+				'accent-strong': v('accent-strong'),
+				'search-input-container-background': v('surface'),
+				'conversation-border': v('border'),
+				'conversation-panel-background': v('surface'),
+				'background-default-hover': v('hover'),
+				'incoming-background': v('incoming'),
+				'outgoing-background': v('outgoing'),
+				'bubble-meta': v('meta'),
+				'login-bg': v('login'),
+				'empty-border': v('border'),
 			},
 			gridTemplateColumns: {
-				main: '1fr 2.4fr',
+				main: 'minmax(300px, 1fr) 2.4fr',
+			},
+			keyframes: {
+				shimmer: { '100%': { transform: 'translateX(100%)' } },
 			},
 		},
 	},
 	plugins: [],
-	darkMode: 'class',
 };

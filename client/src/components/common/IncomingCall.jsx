@@ -50,7 +50,7 @@ function IncomingCall() {
 	};
 
 	return (
-		<div className="h-24 w-80 fixed bottom-8 mb-0 right-6 z-50 rounded-sm flex gap-5 items-center justify-start p-4 bg-conversation-panel-background text-white drop-shadow-3xl border-gray-600 border-2 py-14">
+		<div className="h-24 w-80 fixed bottom-8 mb-0 right-6 z-50 rounded-sm flex gap-5 items-center justify-start p-4 bg-conversation-panel-background text-primary-strong drop-shadow-3xl border-gray-600 border-2 py-14">
 			<div>
 				<Image
 					src={incomingVoiceCall?.profilePicture}
@@ -71,7 +71,7 @@ function IncomingCall() {
 						Reject
 					</button>
 					<button
-						className="bg-green-500 p-1 px-3 text-sm rounded-full"
+						className="bg-accent text-white p-1 px-3 text-sm rounded-full"
 						onClick={acceptCall}
 					>
 						Accept

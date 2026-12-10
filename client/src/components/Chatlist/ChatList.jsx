@@ -1,55 +1,43 @@
 import { useStateProvider } from '@/context/StateContext';
 import { reducerCases } from '@/context/constants';
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import ChatListHeader from './ChatListHeader';
 import ContactsList from './ContactsList';
 import EditProfile from './EditProfile';
 import List from './List';
 import SearchBar from './SearchBar';
+import Settings from '../Settings/Settings';
+
+// Left column: chats, "new chat" contacts page, settings, or the profile panel.
 export default function ChatList() {
-	const [{ contactsPage, editProfilePage, userInfo }, dispatch] =
+	const [{ contactsPage, editProfilePage, settingsPage, userInfo }, dispatch] =
 		useStateProvider();
-	const [pageType, setPageType] = useState('default');
 
-	const handleEditProfileClose = () => {
-		dispatch({ type: reducerCases.SET_DEFAULT_PAGE });
-	};
-
-	useEffect(() => {
-		if (contactsPage) {
-			setPageType('all-contacts');
-		} else if (editProfilePage) {
-			setPageType('edit-profile');
-		} else {
-			setPageType('default');
-		}
-	}, [contactsPage, editProfilePage]);
-
-	const renderContent = () => {
-		switch (pageType) {
-			case 'default':
-				return (
-					<>
-						<ChatListHeader />
-						<SearchBar />
-						<List />
-					</>
-				);
-			case 'all-contacts':
-				return <ContactsList />;
-			case 'edit-profile':
-				return (
-					<EditProfile userInfo={userInfo} onClose={handleEditProfileClose} />
-				);
-			default:
-				return null;
-		}
-	};
+	let content;
+	if (contactsPage) {
+		content = <ContactsList />;
+	} else if (settingsPage) {
+		content = <Settings />;
+	} else if (editProfilePage) {
+		content = (
+			<EditProfile
+				userInfo={userInfo}
+				onClose={() => dispatch({ type: reducerCases.SET_DEFAULT_PAGE })}
+			/>
+		);
+	} else {
+		content = (
+			<>
+				<ChatListHeader />
+				<SearchBar />
+				<List />
+			</>
+		);
+	}
 
 	return (
-		<div className="bg-panel-header-background flex flex-col max-h-[96vh] h-[94vh] z-20 dark:bg-medium sm:w-auto">
-			{renderContent()}
+		<div className="flex h-full flex-col border-r border-conversation-border bg-search-input-container-background">
+			{content}
 		</div>
 	);
 }

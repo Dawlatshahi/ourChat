@@ -6,6 +6,13 @@ import ContextMenu from './ContextMenu';
 import PhotoLibrary from './PhotoLibrary';
 import PhotoPicker from './PhotoPicker';
 
+// Show the default picture if an image URL fails to load.
+const fallback = (e) => {
+	if (!e.currentTarget.src.endsWith('/default_avatar.png')) {
+		e.currentTarget.src = '/default_avatar.png';
+	}
+};
+
 export default function Avatar({ type, image, setImage }) {
 	const [hover, setHover] = useState(false);
 	const [showPhotoLibrary, setShowPhotoLibrary] = useState(false);
@@ -97,16 +104,18 @@ export default function Avatar({ type, image, setImage }) {
 			<div className="flex items-center justify-center">
 				{type === 'sm' && (
 					<img
-						src={image}
+						src={image || '/default_avatar.png'}
 						alt="avatar"
-						className={`h-10 w-10 rounded-full border border-gray-600 p-0.5`}
+						className="h-10 w-10 rounded-full object-cover bg-background-default-hover"
+						onError={fallback}
 					/>
 				)}
 				{type === 'lg' && (
 					<img
-						src={image}
+						src={image || '/default_avatar.png'}
 						alt="avatar"
-						className={`h-14 w-14 rounded-full border border-gray-600 p-0.5`}
+						className="h-12 w-12 rounded-full object-cover bg-background-default-hover"
+						onError={fallback}
 					/>
 				)}
 				{type === 'xl' && (
@@ -116,7 +125,7 @@ export default function Avatar({ type, image, setImage }) {
 						onMouseLeave={() => setHover(false)}
 					>
 						<div
-							className={`bg-photopicker-overlay-background h-60 w-60 absolute top-0 left-0 rounded-full flex items-center justify-center flex-col text-center gap-2 ${
+							className={`bg-photopicker-overlay-background text-white h-60 w-60 absolute top-0 left-0 rounded-full flex items-center justify-center flex-col text-center gap-2 ${
 								hover ? 'visible' : 'hidden'
 							}`}
 							id="context-opener"
@@ -137,7 +146,7 @@ export default function Avatar({ type, image, setImage }) {
 						</div>
 						<div className="flex items-center justify-center">
 							<img
-								src={image}
+								src={image || '/default_avatar.png'}
 								alt="avatar"
 								className={`h-60 w-60 rounded-full object-cover `}
 							/>
