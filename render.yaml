@@ -1,0 +1,26 @@
+# Render Blueprint for the ourChat API (free plan).
+# Render > New > Blueprint > pick this repo. Fill in the secret values when asked.
+services:
+  - type: web
+    name: ourchat-server
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: yarn install && npx prisma db push
+    startCommand: node index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL # Neon connection string
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: CLIENT_URL # your Vercel URL, e.g. https://ourchat.vercel.app
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: ZEGO_APP_ID
+        sync: false
+      - key: ZEGO_APP_SECRET
+        sync: false

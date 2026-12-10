@@ -1,55 +1,108 @@
-# Chat app using Next.js, Socket.io, Node.js
+<div align="center">
 
-This is the complete Source Code for the chat app built using Next.js, Socket.io, Node.js, Firebase, Tailwind CSS, Prisma, PostgresSQL, and many more awesome technologies with Voice Call and Video Call Functionality.
+# ourChat
 
-## Installation
+**A real-time chat app with photos, voice notes, replies, reactions, and voice and video calls.**
 
-Setup Client
+[Live demo](#) · [Report a bug](https://github.com/Dawlatshahi/ourChat/issues)
 
-```bash
-  cd client
-  yarn
+<img src="docs/screenshots/welcome-dark.png" alt="ourChat in dark mode" width="49%" />
+<img src="docs/screenshots/settings-light.png" alt="ourChat settings in light mode" width="49%" />
+
+</div>
+
+## About
+
+ourChat started as my bachelor capstone project and was later rebuilt for production: secured API, a new UI with light and dark themes, and free cloud hosting.
+
+## Features
+
+- **Google sign-in** with Firebase. Your name and photo are filled in from your Google account.
+- **Real-time messaging** over Socket.IO: typing indicator, online status, last seen, read receipts.
+- **Rich messages:** photos (with a full-screen viewer), voice notes with a waveform, emoji.
+- **Reply, react, edit and delete** messages. Edits and deletes update live for both people.
+- **Search** your chats and the messages inside a conversation.
+- **Voice and video calls** with ZegoCloud.
+- **Notifications:** desktop pop-ups and a sound for new messages, unread count in the tab title.
+- **Settings:** light, dark or system theme, chat wallpaper, Enter to send, notification options.
+- **Keyboard shortcuts:** `Alt+N` new chat, `Ctrl/⌘+K` search, `Alt+S` settings, `Esc` close.
+- **Responsive:** works on phones, tablets and desktops.
+
+## Tech stack
+
+| Part | Technologies |
+| --- | --- |
+| Client | Next.js 16, React 19, Tailwind CSS, Socket.IO client, Firebase Auth |
+| Server | Node.js, Express, Socket.IO, Prisma, PostgreSQL, Firebase Admin, Multer |
+| Media and calls | Cloudinary (uploads), ZegoCloud (calls) |
+| Hosting | Vercel (client), Render (server), Neon (database) |
+
+## Security
+
+- Every API request and socket connection is checked with the user's Firebase ID token. The server takes the user's identity from the token, never from the request body.
+- Users can only read, edit and delete their own messages.
+- Uploads are limited by type and size and stored under random names.
+- All keys live in environment files that are not committed (see the `.env.example` files).
+
+## Run it locally
+
+You need **Node.js 20+**, **Yarn 1** and **Docker Desktop**.
+
+1. Clone the repo and install everything:
+
+   ```bash
+   git clone https://github.com/Dawlatshahi/ourChat.git
+   cd ourChat
+   yarn setup
+   ```
+
+2. Create the config files from the examples and fill them in:
+
+   ```bash
+   cp server/.env.example server/.env
+   cp client/.env.example client/.env.local
+   ```
+
+   - **Firebase:** create a project, enable Google sign-in, and copy the web app config into `client/.env.local` and the project ID into `server/.env`.
+   - **ZegoCloud** (optional, for calls): create a project and put the same app ID in both files.
+   - **Cloudinary** (optional): leave `CLOUDINARY_URL` empty to keep uploads on your disk.
+
+3. Start the database, server and client together:
+
+   ```bash
+   yarn dev
+   ```
+
+   Open http://localhost:3000. Postgres runs in Docker on port 5433, the API on port 3005.
+
+## Deploy for free
+
+| Service | What it hosts | Notes |
+| --- | --- | --- |
+| [Neon](https://neon.tech) | PostgreSQL | Copy the connection string into `DATABASE_URL`. |
+| [Render](https://render.com) | Server | New > Blueprint uses `render.yaml`. The free plan sleeps after 15 idle minutes; the app shows a "waking up" screen meanwhile. |
+| [Vercel](https://vercel.com) | Client | Root directory `client`. Add the `NEXT_PUBLIC_*` variables, with `NEXT_PUBLIC_API_URL` set to the Render URL. |
+| [Cloudinary](https://cloudinary.com) | Photos and voice notes | Set `CLOUDINARY_URL` on Render. |
+
+Afterwards, set `CLIENT_URL` on Render to the Vercel URL and add the Vercel domain to Firebase > Authentication > Settings > Authorized domains.
+
+## Project structure
+
+```
+ourChat/
+├── client/            Next.js app (pages router)
+│   ├── src/components UI: chat list, chat, settings, calls
+│   ├── src/context    App state (React context + reducer)
+│   └── src/utils      API routes, auth token, settings, notifications
+├── server/            Express + Socket.IO API
+│   ├── controllers    Route handlers
+│   ├── middlewares    Auth check and upload limits
+│   ├── prisma         Database schema
+│   └── utils          Prisma client, Firebase Admin, file storage
+├── docker-compose.yml Local Postgres (and optional full stack)
+└── render.yaml        Render deploy settings
 ```
 
-Setup Server
+## License
 
-```bash
-  cd server
-  yarn
-  npx prisma init
-  npx prisma generate
-```
-
-Now add environment variables in the server's .env file
-
-```bash
-    PORT=3005
-    DATABASE_URL=<postgres databse url>
-    ZEGO_APP_ID=<ZEGO_APP_ID>
-    ZEGO_APP_SECRET="<ZEGO_APP_SECRET>"
-```
-
-In the `DATABASE_URL` you can add any databse url.
-
-Now for the Video Call and Voice Call I have used Zegocloud's Voice Call and Video Call Services.
-
-Head over to https://www.zegocloud.com and create a new project and get the App Id and App Secret.
-
-Now after this add the environment variables in the `next.config.js` file.
-
-```javascript
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  env: {
-    NEXT_PUBLIC_ZEGO_APP_ID: <ZEGOCLOUD_APP_ID>,
-    NEXT_PUBLIC_ZEGO_SERVER_ID: "<ZEGOCLOUD_SERVER_ID>",
-  },
-  reactStrictMode: false,
-  images: {
-    domains: ["localhost"],
-  },
-};
-
-module.exports = nextConfig;
-
-```
+[MIT](LICENSE)

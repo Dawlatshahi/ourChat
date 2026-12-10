@@ -46,8 +46,9 @@ app.use((err, req, res, next) => {
 	return res.status(500).json({ msg: 'Something went wrong', status: false });
 });
 
-const server = app.listen(process.env.PORT, () => {
-	console.log(`server started on port ${process.env.PORT}`);
+const PORT = process.env.PORT || 3005;
+const server = app.listen(PORT, () => {
+	console.log(`server started on port ${PORT}`);
 });
 
 const io = new Server(server, {
