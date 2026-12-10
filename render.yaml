@@ -11,7 +11,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
-        value: "22"
+        value: "24"
       - key: DATABASE_URL # Neon connection string
         sync: false
       - key: FIREBASE_PROJECT_ID
