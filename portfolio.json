@@ -4,8 +4,8 @@
   "summary": "My bachelor capstone project for the Information Technology degree at Cyprus International University: a full-stack web chat app, similar to WhatsApp Web, with instant messaging, photos, voice notes, and voice and video calls.",
   "year": "2024",
   "tags": ["Capstone", "Full-stack", "Next.js", "Node.js", "Socket.IO", "WebRTC", "PostgreSQL"],
-  "image": "docs/screenshots/welcome-dark.png",
-  "imageAlt": "ourChat in dark mode: left icon rail, chat list and a welcome card with quick actions",
+  "image": "docs/screenshots/settings-light.png",
+  "imageAlt": "ourChat settings panel in light mode",
   "metrics": [
     { "value": "Real-time", "label": "Messages, typing and online status via WebSockets" },
     { "value": "Voice + video", "label": "Peer-to-peer calls in the browser" },
@@ -33,9 +33,9 @@
   ],
   "gallery": [
     {
-      "image": "docs/screenshots/settings-light.png",
-      "caption": "Settings in light mode: theme, wallpaper, notifications and shortcuts",
-      "alt": "ourChat settings panel in light mode"
+      "image": "docs/screenshots/welcome-dark.png",
+      "caption": "ourChat in dark mode: left icon rail, chat list and a welcome card with quick actions",
+      "alt": "ourChat in dark mode: left icon rail, chat list and a welcome card with quick actions"
     }
   ],
   "links": {
